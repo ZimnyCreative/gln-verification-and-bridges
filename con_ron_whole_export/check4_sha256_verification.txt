@@ -1,0 +1,8 @@
+Results-solution.ndjson.zst: OK
+Results-solution.ndjson: OK
+Results-challenge.ndjson.zst: OK
+Results-challenge.ndjson: OK
+137380495 Results-challenge.ndjson.zst
+1081293505 Results-challenge.ndjson
+12186304173 Results-solution.ndjson.zst
+99741333546 Results-solution.ndjson

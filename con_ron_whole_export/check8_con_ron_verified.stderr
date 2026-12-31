@@ -1,0 +1,63 @@
+# [REDACTED TRANSCRIPT: absolute local run paths replaced with <REDACTED_PATH>; detailed host OS resource counters omitted from /usr/bin/time -v summary; measured timings, CPU utilization, peak RSS, and exit status preserved]
+con-ron: reading <REDACTED_PATH>/Results-solution.ndjson
+con-ron: parse done: 2314919 fold records — the file's 2314919, 0 built-in prelude records synthesised; store 1692837583 expression, 23559 level, 20514172 name nodes t=1696.974s (parse 1696.974s)
+con-ron: checking: 2314919 declarations on 8 workers t=1696.975s
+con-ron: check 46299 (2%) t=1702.288s
+con-ron: check 92597 (4%) t=1714.555s
+con-ron: check 138896 (6%) t=1737.584s
+con-ron: check 185194 (8%) t=1839.861s
+con-ron: check 231492 (10%) t=1879.844s
+con-ron: check 277791 (12%) t=1919.008s
+con-ron: check 324089 (14%) t=1956.330s
+con-ron: check 370388 (16%) t=1996.978s
+con-ron: check 416686 (18%) t=2029.608s
+con-ron: check 462984 (20%) t=2057.792s
+con-ron: check 509283 (22%) t=2091.944s
+con-ron: check 555581 (24%) t=2130.953s
+con-ron: check 601879 (26%) t=2176.405s
+con-ron: check 648178 (28%) t=2221.041s
+con-ron: check 694476 (30%) t=2262.225s
+con-ron: check 740775 (32%) t=2304.824s
+con-ron: check 787073 (34%) t=2347.693s
+con-ron: check 833371 (36%) t=2399.541s
+con-ron: check 879670 (38%) t=2450.825s
+con-ron: check 925968 (40%) t=2491.162s
+con-ron: check 972266 (42%) t=2545.068s
+con-ron: check 1018565 (44%) t=2588.671s
+con-ron: check 1064863 (46%) t=2639.887s
+con-ron: check 1111162 (48%) t=2689.872s
+con-ron: check 1157460 (50%) t=2722.232s
+con-ron: check 1203758 (52%) t=2757.066s
+con-ron: check 1250057 (54%) t=2788.778s
+con-ron: check 1296355 (56%) t=2824.513s
+con-ron: check 1342654 (58%) t=2852.320s
+con-ron: check 1388952 (60%) t=2882.015s
+con-ron: check 1435250 (62%) t=2910.361s
+con-ron: check 1481549 (64%) t=2938.843s
+con-ron: check 1527847 (66%) t=2978.060s
+con-ron: check 1574145 (68%) t=3025.425s
+con-ron: check 1620444 (70%) t=3101.046s
+con-ron: check 1666742 (72%) t=3162.781s
+con-ron: check 1713041 (74%) t=3211.040s
+con-ron: check 1759339 (76%) t=3252.149s
+con-ron: check 1805637 (78%) t=3286.827s
+con-ron: check 1851936 (80%) t=3316.361s
+con-ron: check 1898234 (82%) t=3350.590s
+con-ron: check 1944532 (84%) t=3383.533s
+con-ron: check 1990831 (86%) t=3425.465s
+con-ron: check 2037129 (88%) t=3471.053s
+con-ron: check 2083428 (90%) t=3520.623s
+con-ron: check 2129726 (92%) t=3562.051s
+con-ron: check 2176024 (94%) t=3599.389s
+con-ron: check 2222323 (96%) t=3639.397s
+con-ron: check 2268621 (98%) t=3679.692s
+con-ron: check 2314919 (100%) t=3717.959s
+con-ron: check done: 2314919 declarations t=3718.028s (check 2021.054s)
+con-ron: done: parse 1696.974s, check 2021.054s, 8 workers t=3718.028s
+	Command being timed: "<REDACTED_PATH>/con-ron --verified --jobs=8 --progress=2% <REDACTED_PATH>/Results-solution.ndjson"
+	User time (seconds): 16433.35
+	System time (seconds): 165.67
+	Percent of CPU this job got: 446%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:01:58
+	Maximum resident set size (kbytes): 63635244
+	Exit status: 0

@@ -1,0 +1,44 @@
+Zimny Creative — GLn Whole-Export Verification & Statement-Fidelity Bridges
+Copyright 2026 Zimny Creative.
+
+This product includes newly authored Lean 4 (`v4.34.1`) statement-fidelity
+bridge modules, semantic/non-vacuity probes, verification reports, and
+documentation developed by Zimny Creative and licensed under the Apache
+License, Version 2.0 (see LICENSE).
+
+Upstream Software, Specifications, and Third-Party Attributions
+---------------------------------------------------------------
+
+1. leanprover/con-ron (Apache License, Version 2.0)
+   - Repository: https://github.com/leanprover/con-ron
+   - Base Commit: 20a52eab22c5addb379ae7371a95243bcca929c3
+   - Origin: Lean FRO (developed under the supervision of Joachim Breitner),
+     porting leanprover/con-leche to Rust.
+   - License: Apache License, Version 2.0.
+   - Scope Note: `con_ron_whole_export/con_ron_unbounded_arena_word40.patch`
+     is a derivative diff against upstream `leanprover/con-ron` under
+     upstream `con-ron`'s Apache License, Version 2.0.
+
+2. constantterm/gln (Audited Target Formalization)
+   - Repository: https://github.com/constantterm/gln
+   - Audited Commits: 2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474 (published
+     MIT export target) and 9924a353b78b2920c20fdf585ae0e302d6206451
+     (repository hygiene scan).
+   - Scope Note: `Challenge.lean` and `comparator.json` from `constantterm/gln`
+     are not redistributed in this repository; see README.md for instructions
+     to fetch and SHA-256-verify them independently.
+
+3. Lean 4 and Mathlib4 (Apache License, Version 2.0)
+   - Lean 4: https://github.com/leanprover/lean4 (tag v4.34.1, commit
+     5045d0056413266e57c625dcd7c365b10e377c52), Apache License, Version 2.0.
+   - Mathlib4: https://github.com/leanprover-community/mathlib4 (tag v4.34.1,
+     commit d13f23b723b8a846827a245b89c10fc7d3f11612), Apache License,
+     Version 2.0.
+
+4. MIT Independent Verification Exports & Checksums
+   - Source: Prof. Andrew V. Sutherland, Massachusetts Institute of
+     Technology, https://math.mit.edu/~drew/gln/ (published `lean4export`
+     v3.1.0 NDJSON exports and `SHA256SUMS` for `constantterm/gln` at
+     commit 2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474).
+   - `con_ron_whole_export/MIT_SHA256SUMS.txt` reproduces the published
+     checksums for independent verification.

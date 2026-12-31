@@ -1,0 +1,1812 @@
+diff --git a/crates/con-ron-core/examples/bench.rs b/crates/con-ron-core/examples/bench.rs
+index 9b276289..2e8af5fd 100644
+--- a/crates/con-ron-core/examples/bench.rs
++++ b/crates/con-ron-core/examples/bench.rs
+@@ -159,10 +159,10 @@ fn peel_pis(pers: &PersTier, st: &mut AState, fuel: u64, arg: &EIdx, n: u64, h:
+             ENodeView::ForallE(_, body) => {
+                 cur = take(instantiate1_fast(pers, st, fuel, &body, arg, 0));
+             }
+-            _ => return cur.word as u64,
++            _ => return cur.word.to_u64(),
+         }
+     }
+-    cur.word as u64
++    cur.word.to_u64()
+ }
+ 
+ /// `Bench.lean:131-144 timed` — run one action against the state, time it and
+@@ -209,10 +209,10 @@ fn run() {
+ 
+     println!("the spine (no sharing: the memo never hits)");
+     timed("instantiate1Fast  ", &mut st, |s| {
+-        instantiate1_fast(pers, s, BENCH_FUEL, &fx.spine, &fx.sub, 1).map(|r| r.word as u64)
++        instantiate1_fast(pers, s, BENCH_FUEL, &fx.spine, &fx.sub, 1).map(|r| r.word.to_u64())
+     });
+     timed("abstract1Fast     ", &mut st, |s| {
+-        abstract1_fast(pers, s, BENCH_FUEL, &fx.spine, 0, 0).map(|r| r.word as u64)
++        abstract1_fast(pers, s, BENCH_FUEL, &fx.spine, 0, 0).map(|r| r.word.to_u64())
+     });
+     timed("instLPFast        ", &mut st, |s| {
+         inst_lp_fast(
+@@ -223,7 +223,7 @@ fn run() {
+             &fx.us_zero,
+             &fx.spine,
+         )
+-        .map(|r| r.word as u64)
++        .map(|r| r.word.to_u64())
+     });
+     timed("bvarBoundMemo     ", &mut st, |s| {
+         bvar_bound_memo(pers, s, BENCH_FUEL, &fx.spine)
+@@ -232,27 +232,27 @@ fn run() {
+ 
+     println!("the telescope (the cursor moves under every binder)");
+     timed("instantiate1Fast  ", &mut st, |s| {
+-        instantiate1_fast(pers, s, BENCH_FUEL, &fx.tele, &fx.sub, 0).map(|r| r.word as u64)
++        instantiate1_fast(pers, s, BENCH_FUEL, &fx.tele, &fx.sub, 0).map(|r| r.word.to_u64())
+     });
+     timed("abstract1Fast     ", &mut st, |s| {
+-        abstract1_fast(pers, s, BENCH_FUEL, &fx.tele, 0, 0).map(|r| r.word as u64)
++        abstract1_fast(pers, s, BENCH_FUEL, &fx.tele, 0, 0).map(|r| r.word.to_u64())
+     });
+     timed("instLPFast        ", &mut st, |s| {
+         inst_lp_fast(pers, s, BENCH_FUEL, &vec![fx.u_name.dup2()], &fx.us_zero, &fx.tele)
+-            .map(|r| r.word as u64)
++            .map(|r| r.word.to_u64())
+     });
+     timed("liftLooseBVarsFast", &mut st, |s| {
+-        lift_loose_bvars_fast(pers, s, BENCH_FUEL, 1, 0, &fx.tele).map(|r| r.word as u64)
++        lift_loose_bvars_fast(pers, s, BENCH_FUEL, 1, 0, &fx.tele).map(|r| r.word.to_u64())
+     });
+     println!("  arena now {} nodes", st.store.node_count(pers));
+ 
+     println!("the DAG tower ({tower_k} arena nodes, 2^{tower_k} tree nodes)");
+     println!("  -- without the memo every one of these is exponential");
+     timed("instantiate1Fast  ", &mut st, |s| {
+-        instantiate1_fast(pers, s, BENCH_FUEL, &fx.tower, &fx.sub, 1).map(|r| r.word as u64)
++        instantiate1_fast(pers, s, BENCH_FUEL, &fx.tower, &fx.sub, 1).map(|r| r.word.to_u64())
+     });
+     timed("instantiateLiftF  ", &mut st, |s| {
+-        instantiate_lift_fast(pers, s, BENCH_FUEL, &fx.tower, &vec![fx.sub.dup2()], 1).map(|r| r.word as u64)
++        instantiate_lift_fast(pers, s, BENCH_FUEL, &fx.tower, &vec![fx.sub.dup2()], 1).map(|r| r.word.to_u64())
+     });
+     timed("instLPFast        ", &mut st, |s| {
+         inst_lp_fast(
+@@ -263,7 +263,7 @@ fn run() {
+             &fx.us_zero,
+             &fx.tower,
+         )
+-        .map(|r| r.word as u64)
++        .map(|r| r.word.to_u64())
+     });
+     timed("bvarBoundMemo     ", &mut st, |s| {
+         bvar_bound_memo(pers, s, BENCH_FUEL, &fx.tower)
+@@ -279,10 +279,10 @@ fn run() {
+ 
+     println!("the cutoffs (the subject is answered without a walk)");
+     timed("instantiate1 (cut)", &mut st, |s| {
+-        instantiate1_fast(pers, s, BENCH_FUEL, &fx.tele, &fx.sub, 5000).map(|r| r.word as u64)
++        instantiate1_fast(pers, s, BENCH_FUEL, &fx.tele, &fx.sub, 5000).map(|r| r.word.to_u64())
+     });
+     timed("abstract1    (cut)", &mut st, |s| {
+-        abstract1_fast(pers, s, BENCH_FUEL, &fx.plain, 7, 0).map(|r| r.word as u64)
++        abstract1_fast(pers, s, BENCH_FUEL, &fx.plain, 7, 0).map(|r| r.word.to_u64())
+     });
+     timed("instLP       (cut)", &mut st, |s| {
+         inst_lp_fast(
+@@ -293,14 +293,14 @@ fn run() {
+             &fx.us_zero,
+             &fx.plain,
+         )
+-        .map(|r| r.word as u64)
++        .map(|r| r.word.to_u64())
+     });
+     println!("the same three on a subject the cutoff does NOT answer");
+     timed("instantiate1 (run)", &mut st, |s| {
+-        instantiate1_fast(pers, s, BENCH_FUEL, &fx.plain, &fx.sub, 1).map(|r| r.word as u64)
++        instantiate1_fast(pers, s, BENCH_FUEL, &fx.plain, &fx.sub, 1).map(|r| r.word.to_u64())
+     });
+     timed("abstract1    (run)", &mut st, |s| {
+-        abstract1_fast(pers, s, BENCH_FUEL, &fx.spine, 0, 0).map(|r| r.word as u64)
++        abstract1_fast(pers, s, BENCH_FUEL, &fx.spine, 0, 0).map(|r| r.word.to_u64())
+     });
+     timed("instLP       (run)", &mut st, |s| {
+         inst_lp_fast(
+@@ -311,7 +311,7 @@ fn run() {
+             &fx.us_zero,
+             &fx.spine,
+         )
+-        .map(|r| r.word as u64)
++        .map(|r| r.word.to_u64())
+     });
+     println!("  arena now {} nodes", st.store.node_count(pers));
+     println!("  peak RSS delta {} kB", vm_hwm_kb() - rss0);
+diff --git a/crates/con-ron-core/examples/map_bench.rs b/crates/con-ron-core/examples/map_bench.rs
+index b81e457f..ab079c2c 100644
+--- a/crates/con-ron-core/examples/map_bench.rs
++++ b/crates/con-ron-core/examples/map_bench.rs
+@@ -63,7 +63,7 @@ fn rss_kb() -> u64 {
+ }
+ 
+ fn e(w: u32) -> EIdx {
+-    EIdx { word: w }
++    EIdx::of_word(w as u64)
+ }
+ 
+ fn app(i: usize, base: usize) -> AppNode {
+@@ -79,7 +79,7 @@ fn str_node(i: usize) -> StrNode {
+     if i % 3 == 0 {
+         s.push(48 + (i % 10) as u32);
+     }
+-    StrNode { pre: NIdx { word: (i % 97) as u32 }, s }
++    StrNode { pre: NIdx::of_word((i % 97) as u64), s }
+ }
+ 
+ fn ns(d: std::time::Duration, n: usize) -> f64 {
+@@ -104,7 +104,7 @@ fn cons_chained(n: usize, base: usize) -> (f64, f64, f64, u64) {
+     for i in 0..n {
+         match m.get(&app(i, base)) {
+             None => acc += 1,
+-            Some(v) => acc += v.word as u64,
++            Some(v) => acc += v.word.to_u64(),
+         }
+     }
+     let hit = ns(t.elapsed(), n);
+@@ -112,7 +112,7 @@ fn cons_chained(n: usize, base: usize) -> (f64, f64, f64, u64) {
+     for i in 0..n {
+         match m.get(&app(i + n, base)) {
+             None => acc += 1,
+-            Some(v) => acc += v.word as u64,
++            Some(v) => acc += v.word.to_u64(),
+         }
+     }
+     let miss = ns(t.elapsed(), n);
+@@ -135,7 +135,7 @@ fn cons_open(n: usize, base: usize) -> (f64, f64, f64, u64) {
+     for i in 0..n {
+         match m.get(&app(i, base)) {
+             None => acc += 1,
+-            Some(v) => acc += v.word as u64,
++            Some(v) => acc += v.word.to_u64(),
+         }
+     }
+     let hit = ns(t.elapsed(), n);
+@@ -143,7 +143,7 @@ fn cons_open(n: usize, base: usize) -> (f64, f64, f64, u64) {
+     for i in 0..n {
+         match m.get(&app(i + n, base)) {
+             None => acc += 1,
+-            Some(v) => acc += v.word as u64,
++            Some(v) => acc += v.word.to_u64(),
+         }
+     }
+     let miss = ns(t.elapsed(), n);
+@@ -174,7 +174,7 @@ fn cache_open(rounds: usize, rows: usize) -> (f64, u64) {
+         for i in 0..(3 * k) {
+             match m.get(&e((i * 2654435761 % 4000000) as u32)) {
+                 None => acc += 1,
+-                Some(v) => acc += v.word as u64,
++                Some(v) => acc += v.word.to_u64(),
+             }
+         }
+         m.clear();
+@@ -192,7 +192,7 @@ fn names_chained(n: usize) -> (f64, f64) {
+     let mut m: HashMap<StrNode, NIdx> = HashMap::new();
+     let t = Instant::now();
+     for i in 0..n {
+-        m.insert(str_node(i), NIdx { word: i as u32 });
++        m.insert(str_node(i), NIdx::of_word(i as u64));
+     }
+     let ins = ns(t.elapsed(), n);
+     let t = Instant::now();
+@@ -200,7 +200,7 @@ fn names_chained(n: usize) -> (f64, f64) {
+     for i in 0..n {
+         match m.get(&str_node(i)) {
+             None => acc += 1,
+-            Some(v) => acc += v.word as u64,
++            Some(v) => acc += v.word.to_u64(),
+         }
+     }
+     let get = ns(t.elapsed(), n);
+@@ -213,7 +213,7 @@ fn names_open(n: usize) -> (f64, f64) {
+     let mut m: HashMap2<StrNode, NIdx> = HashMap2::new();
+     let t = Instant::now();
+     for i in 0..n {
+-        m.insert(str_node(i), NIdx { word: i as u32 });
++        m.insert(str_node(i), NIdx::of_word(i as u64));
+     }
+     let ins = ns(t.elapsed(), n);
+     let t = Instant::now();
+@@ -221,7 +221,7 @@ fn names_open(n: usize) -> (f64, f64) {
+     for i in 0..n {
+         match m.get(&str_node(i)) {
+             None => acc += 1,
+-            Some(v) => acc += v.word as u64,
++            Some(v) => acc += v.word.to_u64(),
+         }
+     }
+     let get = ns(t.elapsed(), n);
+diff --git a/crates/con-ron-core/src/arena/cons_map.rs b/crates/con-ron-core/src/arena/cons_map.rs
+index aafddaab..5d21d0ad 100644
+--- a/crates/con-ron-core/src/arena/cons_map.rs
++++ b/crates/con-ron-core/src/arena/cons_map.rs
+@@ -45,6 +45,7 @@ use crate::arena::handle::EIdx;
+ use crate::arena::handle::LIdx;
+ use crate::arena::handle::LsIdx;
+ use crate::arena::handle::NIdx;
++use crate::arena::handle::Word40;
+ use crate::ron::hashmap::Dup;
+ use crate::ron::hashmap::Eq2;
+ use crate::ron::hashmap::Hashable;
+@@ -53,84 +54,126 @@ use crate::ron::hashmap::Hashable;
+ /// What a key-free table needs of a handle: the index of the row it names,
+ /// and a filler value for a slot that names nothing.
+ pub trait ConsHandle {
+-    /// con-leche: none — arena infrastructure (task #148)
+     /// The index into the constructor's row vector (`Idx.idxNat`).
+     fn row(&self) -> usize;
+-    /// con-leche: none — arena infrastructure (task #148)
+-    /// The handle a never-written slot carries.  It is never read: a slot is
+-    /// live only at the table's epoch, and a filler slot's stamp is `0`.
++    /// 40-bit handle word for compact 9-byte byte-aligned slot packing.
++    fn to_word(&self) -> Word40;
++    /// Reconstruct the handle from its 40-bit word.
++    fn from_word(w: Word40) -> Self;
++    /// The handle a never-written slot carries.
+     fn vacant() -> Self;
+ }
+ 
+-/// con-leche: none — arena infrastructure (task #148)
+ impl ConsHandle for EIdx {
+-    /// con-leche: none — arena infrastructure (task #148)
+     fn row(&self) -> usize {
+         word_idx_nat(self.word)
+     }
+-    /// con-leche: none — arena infrastructure (task #148)
++    fn to_word(&self) -> Word40 {
++        self.word
++    }
++    fn from_word(w: Word40) -> EIdx {
++        EIdx { word: w }
++    }
+     fn vacant() -> EIdx {
+-        EIdx { word: 0 }
++        EIdx { word: Word40::ZERO }
+     }
+ }
+ 
+-/// con-leche: none — arena infrastructure (task #148)
+ impl ConsHandle for NIdx {
+-    /// con-leche: none — arena infrastructure (task #148)
+     fn row(&self) -> usize {
+         word_idx_nat(self.word)
+     }
+-    /// con-leche: none — arena infrastructure (task #148)
++    fn to_word(&self) -> Word40 {
++        self.word
++    }
++    fn from_word(w: Word40) -> NIdx {
++        NIdx { word: w }
++    }
+     fn vacant() -> NIdx {
+-        NIdx { word: 0 }
++        NIdx { word: Word40::ZERO }
+     }
+ }
+ 
+-/// con-leche: none — arena infrastructure (task #148)
+ impl ConsHandle for LIdx {
+-    /// con-leche: none — arena infrastructure (task #148)
+     fn row(&self) -> usize {
+         word_idx_nat(self.word)
+     }
+-    /// con-leche: none — arena infrastructure (task #148)
++    fn to_word(&self) -> Word40 {
++        self.word
++    }
++    fn from_word(w: Word40) -> LIdx {
++        LIdx { word: w }
++    }
+     fn vacant() -> LIdx {
+-        LIdx { word: 0 }
++        LIdx { word: Word40::ZERO }
+     }
+ }
+ 
+-/// con-leche: none — arena infrastructure (task #148)
+ impl ConsHandle for LsIdx {
+-    /// con-leche: none — arena infrastructure (task #148)
+     fn row(&self) -> usize {
+         word_idx_nat(self.word)
+     }
+-    /// con-leche: none — arena infrastructure (task #148)
++    fn to_word(&self) -> Word40 {
++        self.word
++    }
++    fn from_word(w: Word40) -> LsIdx {
++        LsIdx { word: w }
++    }
+     fn vacant() -> LsIdx {
+-        LsIdx { word: 0 }
++        LsIdx { word: Word40::ZERO }
+     }
+ }
+ 
+-/// con-leche: none — arena infrastructure (task #148)
+-/// A slot: the handle `h` is bound (to the key `rows[h.row()].0`) **if and
+-/// only if** `g` is the table's current epoch.  The epoch is at least 1, so a
+-/// filler slot (`g = 0`) is never live; it plays `HashMap2`'s `Vacant`.  `f`
+-/// is the key's `frag_of`, so a probe compares it before it reads the row.
++/// A 9-byte (`align = 1`) byte-packed slot: 2-byte epoch `g`, 2-byte hash
++/// fragment `f`, and 5-byte `Word40` handle `h` (0 bytes of padding).
+ pub struct CSlot<I> {
+-    pub g: u16,
+-    pub f: u16,
+-    pub h: I,
++    pub g: [u8; 2],
++    pub f: [u8; 2],
++    pub h: Word40,
++    pub kind: core::marker::PhantomData<I>,
++}
++
++#[inline(always)]
++fn cslot_new<I: ConsHandle>(g: u16, f: u16, h: I) -> CSlot<I> {
++    CSlot {
++        g: g.to_le_bytes(),
++        f: f.to_le_bytes(),
++        h: h.to_word(),
++        kind: core::marker::PhantomData,
++    }
++}
++
++#[inline(always)]
++fn cslot_vacant<I: ConsHandle>() -> CSlot<I> {
++    cslot_new(0, 0, I::vacant())
++}
++
++#[inline(always)]
++fn cslot_epoch<I>(s: &CSlot<I>) -> u16 {
++    u16::from_le_bytes(s.g)
++}
++
++#[inline(always)]
++fn cslot_frag<I>(s: &CSlot<I>) -> u16 {
++    u16::from_le_bytes(s.f)
++}
++
++#[inline(always)]
++fn cslot_handle<I: ConsHandle>(s: &CSlot<I>) -> I {
++    I::from_word(s.h)
+ }
+ 
+-/// con-leche: none — arena infrastructure (task #148)
+-/// `core::clone::Clone` for `CSlot`, which `Vec::resize`'s signature demands
+-/// of `allocate_slots`' filler.  It is a real copy (a handle is a word).
+ impl<I> core::clone::Clone for CSlot<I>
+ where
+     I: Dup,
+ {
+-    /// con-leche: none — arena infrastructure (task #148)
+     fn clone(&self) -> CSlot<I> {
+-        CSlot { g: self.g, f: self.f, h: self.h.dup2() }
++        CSlot {
++            g: self.g,
++            f: self.f,
++            h: self.h,
++            kind: core::marker::PhantomData,
++        }
+     }
+ }
+ 
+@@ -219,8 +262,8 @@ fn pow2_at_least(n: usize, cap: usize, fuel: usize) -> usize {
+ /// **The probe**, `HashMap2`'s with the key read from the row: walk the run
+ /// that starts at `i` and return `(at, found)`.  `fr` is the key's fragment;
+ /// the row is read only on a slot whose fragment is `fr`.
+-fn probe<A, D, I>(
+-    rows: &Vec<(A, D)>,
++fn probe<A, I>(
++    nodes: &Vec<A>,
+     slots: &Vec<CSlot<I>>,
+     epoch: u16,
+     key: &A,
+@@ -237,12 +280,12 @@ where
+         (i, false)
+     } else {
+         let s = &slots[i];
+-        if s.g != epoch {
++        if cslot_epoch(s) != epoch {
+             (i, false)
+-        } else if s.f == fr && rows[s.h.row()].0.eq2(key) {
++        } else if cslot_frag(s) == fr && nodes[cslot_handle(s).row()].eq2(key) {
+             (i, true)
+         } else {
+-            probe(rows, slots, epoch, key, fr, next_index(i, n), n, fuel - 1)
++            probe(nodes, slots, epoch, key, fr, next_index(i, n), n, fuel - 1)
+         }
+     }
+ }
+@@ -255,7 +298,7 @@ where
+     /// Append `n` filler slots to `slots`: one `Vec::resize`.
+     fn allocate_slots(mut slots: Vec<CSlot<I>>, n: usize) -> Vec<CSlot<I>> {
+         let len: usize = slots.len() + n;
+-        slots.resize(len, CSlot { g: 0, f: 0, h: I::vacant() });
++        slots.resize(len, cslot_vacant());
+         slots
+     }
+ 
+@@ -337,7 +380,7 @@ where
+         if hi > lo {
+             let n = hi - lo;
+             if n == 1 {
+-                slots[lo] = CSlot { g: 0, f: 0, h: I::vacant() }
++                slots[lo] = cslot_vacant()
+             } else {
+                 let mid = lo + n / 2;
+                 ConsMap::vacate_slots(slots, lo, mid);
+@@ -346,9 +389,8 @@ where
+         }
+     }
+ 
+-    /// con-leche: none — arena infrastructure (task #148)
+     /// The handle bound to `key`, if any.
+-    pub fn get<A, D>(&self, rows: &Vec<(A, D)>, key: &A) -> Option<I>
++    pub fn get<A>(&self, nodes: &Vec<A>, key: &A) -> Option<I>
+     where
+         A: Hashable + Eq2,
+     {
+@@ -358,19 +400,16 @@ where
+         } else {
+             let hh = key.hash64();
+             let i = home_index(hh, n);
+-            let r = probe(rows, &self.slots, self.epoch, key, frag_of(hh), i, n, n);
++            let r = probe(nodes, &self.slots, self.epoch, key, frag_of(hh), i, n, n);
+             if r.1 {
+-                Some(self.slots[r.0].h.dup2())
++                Some(cslot_handle(&self.slots[r.0]))
+             } else {
+                 None
+             }
+         }
+     }
+ 
+-    /// con-leche: none — arena infrastructure (task #148)
+-    /// `HashMap2::find_slot`: one probe that answers both "is the key here?"
+-    /// and "where would it go?".
+-    pub fn find_slot<A, D>(&mut self, rows: &Vec<(A, D)>, key: &A) -> (usize, Option<I>)
++    pub fn find_slot<A>(&mut self, nodes: &Vec<A>, key: &A) -> (usize, Option<I>)
+     where
+         A: Hashable + Eq2,
+     {
+@@ -378,84 +417,71 @@ where
+         let n = self.slots.len();
+         let hh = key.hash64();
+         let i = home_index(hh, n);
+-        let r = probe(rows, &self.slots, self.epoch, key, frag_of(hh), i, n, n);
++        let r = probe(nodes, &self.slots, self.epoch, key, frag_of(hh), i, n, n);
+         if r.1 {
+-            (r.0, Some(self.slots[r.0].h.dup2()))
++            (r.0, Some(cslot_handle(&self.slots[r.0])))
+         } else {
+             (r.0, None)
+         }
+     }
+ 
+-    /// con-leche: none — arena infrastructure (task #148)
+-    /// Bind `rows[value.row()].0` — which the caller has just pushed — to
+-    /// `value`, returning the handle it was bound to before, if any.
+-    pub fn insert<A, D>(&mut self, rows: &Vec<(A, D)>, key: &A, value: I) -> Option<I>
++    pub fn insert<A>(&mut self, nodes: &Vec<A>, key: &A, value: I) -> Option<I>
+     where
+         A: Hashable + Eq2,
+     {
+         self.ensure_slots();
+-        let old = self.insert_no_resize(rows, key, value);
++        let old = self.insert_no_resize(nodes, key, value);
+         if self.num_entries > self.max_load {
+-            self.try_resize(rows)
++            self.try_resize(nodes)
+         }
+         old
+     }
+ 
+-    /// con-leche: none — arena infrastructure (task #148)
+-    /// `insert` without the load check.
+-    fn insert_no_resize<A, D>(&mut self, rows: &Vec<(A, D)>, key: &A, value: I) -> Option<I>
++    fn insert_no_resize<A>(&mut self, nodes: &Vec<A>, key: &A, value: I) -> Option<I>
+     where
+         A: Hashable + Eq2,
+     {
+         let n = self.slots.len();
+         let hh = key.hash64();
+         let i = home_index(hh, n);
+-        let r = probe(rows, &self.slots, self.epoch, key, frag_of(hh), i, n, n);
++        let r = probe(nodes, &self.slots, self.epoch, key, frag_of(hh), i, n, n);
+         let e = self.epoch;
+-        let prev = core::mem::replace(&mut self.slots[r.0], CSlot { g: e, f: frag_of(hh), h: value });
++        let prev = core::mem::replace(&mut self.slots[r.0], cslot_new(e, frag_of(hh), value));
+         if r.1 {
+-            Some(prev.h)
++            Some(cslot_handle(&prev))
+         } else {
+             self.num_entries += 1;
+             None
+         }
+     }
+ 
+-    /// con-leche: none — arena infrastructure (task #148)
+-    /// **Write a new entry at the slot `find_slot` just returned**; the row
+-    /// `value` names must already be in `rows`.
+-    pub fn insert_at<A, D>(&mut self, rows: &Vec<(A, D)>, at: usize, value: I)
++    pub fn insert_at<A>(&mut self, nodes: &Vec<A>, at: usize, value: I)
+     where
+         A: Hashable + Eq2,
+     {
+         let e = self.epoch;
+-        let fr = frag_of(rows[value.row()].0.hash64());
+-        self.slots[at] = CSlot { g: e, f: fr, h: value };
++        let fr = frag_of(nodes[value.row()].hash64());
++        self.slots[at] = cslot_new(e, fr, value);
+         self.num_entries += 1;
+         if self.num_entries > self.max_load {
+-            self.try_resize(rows)
++            self.try_resize(nodes)
+         }
+     }
+ 
+-    /// con-leche: none — arena infrastructure (task #148)
+-    /// Double the slot count and rehash, each entry's hash recomputed from its
+-    /// row.
+-    fn try_resize<A, D>(&mut self, rows: &Vec<(A, D)>)
++    fn try_resize<A>(&mut self, nodes: &Vec<A>)
+     where
+         A: Hashable + Eq2,
+     {
+         let capacity = self.slots.len();
+         let mut ntable = ConsMap::new_with_capacity_pow2(capacity * 2);
+         ntable.epoch = self.epoch;
+-        ConsMap::move_slots(rows, &mut ntable, &mut self.slots, 0, capacity, self.epoch);
++        ConsMap::move_slots(nodes, &mut ntable, &mut self.slots, 0, capacity, self.epoch);
+         self.max_load = ntable.max_load;
+         self.slots = ntable.slots;
+     }
+ 
+-    /// con-leche: none — arena infrastructure (task #148)
+-    /// Move the live entries of `[lo, hi)` into `ntable`, halving.
+-    fn move_slots<A, D>(
+-        rows: &Vec<(A, D)>,
++    fn move_slots<A>(
++        nodes: &Vec<A>,
+         ntable: &mut ConsMap<I>,
+         slots: &mut Vec<CSlot<I>>,
+         lo: usize,
+@@ -467,15 +493,16 @@ where
+         if hi > lo {
+             let n = hi - lo;
+             if n == 1 {
+-                let s = core::mem::replace(&mut slots[lo], CSlot { g: 0, f: 0, h: I::vacant() });
+-                if s.g == epoch {
+-                    let k = &rows[s.h.row()].0;
+-                    let _ = ntable.insert_no_resize(rows, k, s.h);
++                let s = core::mem::replace(&mut slots[lo], cslot_vacant());
++                if cslot_epoch(&s) == epoch {
++                    let sh = cslot_handle(&s);
++                    let k = &nodes[sh.row()];
++                    let _ = ntable.insert_no_resize(nodes, k, sh);
+                 }
+             } else {
+                 let mid = lo + n / 2;
+-                ConsMap::move_slots(rows, ntable, slots, lo, mid, epoch);
+-                ConsMap::move_slots(rows, ntable, slots, mid, hi, epoch)
++                ConsMap::move_slots(nodes, ntable, slots, lo, mid, epoch);
++                ConsMap::move_slots(nodes, ntable, slots, mid, hi, epoch)
+             }
+         }
+     }
+@@ -510,9 +537,11 @@ mod tests {
+     /// `insert_at` on a miss (the interning path), `get`, and `clear_fit`
+     /// rounds that drop the rows as `Tbl::reset` does.
+     fn run(bad: bool) {
+-        let mut rows: Vec<(Key, ())> = Vec::new();
++        let mut nodes: Vec<Key> = Vec::new();
+         let mut m: ConsMap<EIdx> = ConsMap::new();
+-        let mut oracle: HashMap<u64, u32> = HashMap::new();
++        let mut oracle: HashMap<u64, u64> = HashMap::new();
++        assert_eq!(core::mem::size_of::<CSlot<EIdx>>(), 9);
++        assert_eq!(core::mem::align_of::<CSlot<EIdx>>(), 1);
+         let mut x: u64 = 0x2545f4914f6cdd1d;
+         let mut step = 0;
+         let steps = if bad { 3_000 } else { 100_000 };
+@@ -522,25 +551,25 @@ mod tests {
+             x ^= x << 17;
+             let k = (x >> 40) % if bad { 200 } else { 30_000 };
+             let key = Key(k, bad);
+-            let (at, hit) = m.find_slot(&rows, &key);
++            let (at, hit) = m.find_slot(&nodes, &key);
+             match oracle.get(&k) {
+-                Some(w) => assert_eq!(hit.map(|h| h.word), Some(*w)),
++                Some(w) => assert_eq!(hit.map(|h| h.word.to_u64()), Some(*w)),
+                 None => {
+                     assert!(hit.is_none());
+-                    let w = rows.len() as u32;
+-                    rows.push((key, ()));
+-                    m.insert_at(&rows, at, EIdx { word: w });
++                    let w = nodes.len() as u64;
++                    nodes.push(key);
++                    m.insert_at(&nodes, at, EIdx::of_word(w));
+                     oracle.insert(k, w);
+                 }
+             }
+             if step % 7 == 0 {
+                 let probe = Key(k ^ 1, bad);
+-                assert_eq!(m.get(&rows, &probe).map(|h| h.word), oracle.get(&(k ^ 1)).copied());
++                assert_eq!(m.get(&nodes, &probe).map(|h| h.word.to_u64()), oracle.get(&(k ^ 1)).copied());
+             }
+             assert_eq!(m.len(), oracle.len());
+             if step % 20_000 == 19_999 {
+                 m.clear_fit();
+-                rows = Vec::new();
++                nodes = Vec::new();
+                 oracle.clear();
+             }
+             step += 1;
+@@ -556,4 +585,23 @@ mod tests {
+     fn differential_constant_hash() {
+         run(true)
+     }
++
++    #[test]
++    fn cslot_preserves_full_40bit_handles() {
++        assert_eq!(core::mem::size_of::<CSlot<EIdx>>(), 9);
++        for &idx in [0u64, 1, 67_108_864, 1_073_741_824, 5_000_000_000, (1u64 << 34) - 1].iter() {
++            let narrow = EIdx::pack(crate::arena::handle::ETAG_FORALL_E, crate::arena::handle::TIER_S, idx);
++            let s = cslot_new(42, 0xbeef, narrow.dup2());
++            let back = cslot_handle(&s);
++            assert_eq!(back.word, narrow.word);
++            assert_eq!(back.row(), idx as usize);
++        }
++        for &idx in [0u64, 1_440_000_000, (1u64 << 36), (1u64 << 38) - 1].iter() {
++            let wide = EIdx::pack_wide(crate::arena::handle::TIER_S, idx);
++            let s = cslot_new(7, 0x1234, wide.dup2());
++            let back = cslot_handle(&s);
++            assert_eq!(back.word, wide.word);
++            assert_eq!(back.row(), idx as usize);
++        }
++    }
+ }
+diff --git a/crates/con-ron-core/src/arena/handle.rs b/crates/con-ron-core/src/arena/handle.rs
+index a43f8587..51088801 100644
+--- a/crates/con-ron-core/src/arena/handle.rs
++++ b/crates/con-ron-core/src/arena/handle.rs
+@@ -86,100 +86,121 @@ pub const TIER_P: u32 = 0;
+ /// The scratch tier's bit value (DESIGN.md §8.3).
+ pub const TIER_S: u32 = 1;
+ 
++/// con-leche: none — arena infrastructure; 40-bit byte-aligned handle word
++/// (`align = 1`, `size = 5`), eliminating struct padding in `AppNode` (10 B),
++/// `BindNode` (10 B), `ConstNode` (10 B), `LetNode` (15 B), `IdTable` (5 B),
++/// and `CSlot` (9 B) while providing `2^38 = 274.9B` `app` capacity and
++/// `2^34 = 17.2B` narrow per-constructor capacity per tier.
++#[derive(Copy, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Debug)]
++pub struct Word40(pub [u8; 5]);
++
++impl Word40 {
++    pub const ZERO: Word40 = Word40([0, 0, 0, 0, 0]);
++
++    #[inline(always)]
++    pub const fn from_u64(v: u64) -> Word40 {
++        Word40([
++            v as u8,
++            (v >> 8) as u8,
++            (v >> 16) as u8,
++            (v >> 24) as u8,
++            (v >> 32) as u8,
++        ])
++    }
++
++    #[inline(always)]
++    pub const fn to_u64(self) -> u64 {
++        (self.0[0] as u64)
++            | ((self.0[1] as u64) << 8)
++            | ((self.0[2] as u64) << 16)
++            | ((self.0[3] as u64) << 24)
++            | ((self.0[4] as u64) << 32)
++    }
++}
++
++impl core::fmt::Display for Word40 {
++    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
++        write!(f, "{}", self.to_u64())
++    }
++}
++
+ /// con-leche: none — arena infrastructure; Lean twin: proof/ConRon/Arena/Handle.lean:121-125 Idx.idxCap
+-/// `2^26`: the per-constructor, per-tier node capacity of every constructor
+-/// but the expression `app` (a narrow handle's index field), and the weight
+-/// of a narrow handle's tag field.  `intern` raises `CheckError::Native` at
+-/// it (DESIGN.md §8.3: "the Rust raises `Native` at the limit, the Lean
+-/// `throw`s the same kind"); the Lean's `capOK` is the `Prop` that says the
+-/// check passed.
+-pub const IDX_CAP: u32 = 67108864;
++/// `2^34 = 17_179_869_184`: per-constructor, per-tier node capacity of every
++/// narrow constructor (`256x` stock `2^26`).
++pub const IDX_CAP: u64 = 17179869184;
+ 
+ /// con-leche: none — arena infrastructure; Lean twin: proof/ConRon/Arena/Handle.lean:127-129 Idx.wideCap
+-/// `2^30`: the expression `app` array's per-tier capacity (a wide handle's
+-/// index field), and the weight of bit 30, the bit that is set in a wide
+-/// handle.
+-pub const WIDE_CAP: u32 = 1073741824;
++/// `2^38 = 274_877_906_944`: expression `app` array's per-tier capacity
++/// (`256x` stock `2^30`).
++pub const WIDE_CAP: u64 = 274877906944;
++
++/// con-leche: none — arena infrastructure; the tier bit's weight, `2^39`.
++pub const TIER_SPAN: u64 = 549755813888;
+ 
+-/// con-leche: none — arena infrastructure; the tier bit's weight, `2^31`, spelled out of `Handle.lean:124-130 Idx.mk`
+-/// The Lean writes the literals inline; Rust names them so that the field
+-/// readers cannot drift apart.
+-pub const TIER_SPAN: u32 = 2147483648;
++/// Maximum 40-bit handle word (`2^40 - 1`).
++pub const WORD40_MAX: u64 = 1099511627775;
+ 
+ // ---------------------------------------------------------------------------
+ // The word arithmetic (`Handle.lean:127-162`), written once for all four kinds
+ // ---------------------------------------------------------------------------
+ 
+-/// con-leche: none — arena infrastructure; Lean twin: proof/ConRon/Arena/Handle.lean:131-137 Idx.mk
+-/// Assemble a NARROW handle word from its three fields: the tier on top, bit
+-/// 30 clear, the tag in bits 29…26, the index below.  `+`, not `|`: the fields
+-/// are disjoint, so addition *is* the bitwise join, and the arithmetic form
+-/// is what makes the roundtrip lemmas `grind`-provable.
+-///
+-/// Deviation from the Lean: `UInt32` multiplication wraps, Rust's is checked
+-/// (`overflow-checks = true`, DESIGN.md §3.4), so the model is a `fail`
+-/// where the Lean would wrap.  Every caller passes one of the tag constants
+-/// below and a tier constant, and the sum is at most `u32::MAX` for
+-/// `tag < 16`, `tier < 2`, `idx < IDX_CAP` — the same three hypotheses the
+-/// Lean lemmas carry.
+-pub fn word_mk(tag: u32, tier: u32, idx: u32) -> u32 {
+-    tier * TIER_SPAN + tag * IDX_CAP + idx
+-}
+-
+-/// con-leche: none — arena infrastructure; Lean twin: proof/ConRon/Arena/Handle.lean:139-142 Idx.mkWide
+-/// Assemble a WIDE handle word — an expression `app` — from its two fields:
+-/// the tier on top, bit 30 set, the index in bits 29…0.  The Lean lemmas'
+-/// hypotheses are `tier < 2`, `idx < WIDE_CAP`.
+-pub fn word_mk_wide(tier: u32, idx: u32) -> u32 {
+-    tier * TIER_SPAN + WIDE_CAP + idx
+-}
+-
+-/// con-leche: none — arena infrastructure; Lean twin: proof/ConRon/Arena/Handle.lean:144-146 Idx.isWide
+-/// Is this a wide word (bit 30 set), i.e. an expression `app` handle?
+-pub fn word_is_wide(w: u32) -> bool {
+-    w / WIDE_CAP % 2 == 1
+-}
+-
+-/// con-leche: none — arena infrastructure; Lean twin: proof/ConRon/Arena/Handle.lean:148-151 Idx.tag
+-/// The constructor tag: `ETAG_APP` for a wide word, bits 29…26 of a narrow
+-/// one.
+-pub fn word_tag(w: u32) -> u32 {
++/// Assemble a NARROW 40-bit handle word: tier in bit 39, bit 38 clear, tag in
++/// bits 37…34, index in bits 33…0.
++#[inline(always)]
++pub fn word_mk(tag: u32, tier: u32, idx: u64) -> Word40 {
++    Word40::from_u64((tier as u64) * TIER_SPAN + (tag as u64) * IDX_CAP + idx)
++}
++
++/// Assemble a WIDE 40-bit handle word (`app`): tier in bit 39, bit 38 set,
++/// index in bits 37…0.
++#[inline(always)]
++pub fn word_mk_wide(tier: u32, idx: u64) -> Word40 {
++    Word40::from_u64((tier as u64) * TIER_SPAN + WIDE_CAP + idx)
++}
++
++/// Is this a wide word (bit 38 set), i.e. an expression `app` handle?
++#[inline(always)]
++pub fn word_is_wide(w: Word40) -> bool {
++    w.to_u64() / WIDE_CAP % 2 == 1
++}
++
++/// The constructor tag: `ETAG_APP` for a wide word, bits 37…34 of a narrow one.
++#[inline(always)]
++pub fn word_tag(w: Word40) -> u32 {
+     if word_is_wide(w) {
+         ETAG_APP
+     } else {
+-        w / IDX_CAP % 16
++        (w.to_u64() / IDX_CAP % 16) as u32
+     }
+ }
+ 
+-/// con-leche: none — arena infrastructure; Lean twin: proof/ConRon/Arena/Handle.lean:153-154 Idx.tier
+-/// The tier bit (bit 31).
+-pub fn word_tier(w: u32) -> u32 {
+-    w / TIER_SPAN
++/// The tier bit (bit 39).
++#[inline(always)]
++pub fn word_tier(w: Word40) -> u32 {
++    (w.to_u64() / TIER_SPAN) as u32
+ }
+ 
+-/// con-leche: none — arena infrastructure; Lean twin: proof/ConRon/Arena/Handle.lean:156-159 Idx.index
+-/// The index into the constructor's array: bits 29…0 of a wide word, bits
+-/// 25…0 of a narrow one.
+-pub fn word_index(w: u32) -> u32 {
++/// The index into the constructor's array: bits 37…0 of a wide word, bits
++/// 33…0 of a narrow one.
++#[inline(always)]
++pub fn word_index(w: Word40) -> u64 {
++    let u = w.to_u64();
+     if word_is_wide(w) {
+-        w % WIDE_CAP
++        u % WIDE_CAP
+     } else {
+-        w % IDX_CAP
++        u % IDX_CAP
+     }
+ }
+ 
+-/// con-leche: none — arena infrastructure; Lean twin: proof/ConRon/Arena/Handle.lean:161-163 Idx.isPersistent
+-/// Is this handle in the persistent tier?  A persistent handle survives
+-/// `drop_scratch`; a scratch one does not (DESIGN.md §8.3).
+-pub fn word_is_persistent(w: u32) -> bool {
++/// Is this handle in the persistent tier?
++#[inline(always)]
++pub fn word_is_persistent(w: Word40) -> bool {
+     word_tier(w) == 0
+ }
+ 
+-/// con-leche: none — arena infrastructure; Lean twin: proof/ConRon/Arena/Handle.lean:165-166 Idx.idxNat
+-/// A handle's index, as the `usize` every array read wants.  The Lean's
+-/// `idxNat : Nat` is `i.index.toNat`; `WIDE_CAP` bounds it, so the cast is
+-/// exact on every platform the crate builds for.
+-pub fn word_idx_nat(w: u32) -> usize {
++/// A handle's index, as the `usize` every array read wants.
++#[inline(always)]
++pub fn word_idx_nat(w: Word40) -> usize {
+     word_index(w) as usize
+ }
+ 
+@@ -187,28 +208,24 @@ pub fn word_idx_nat(w: u32) -> usize {
+ // The four handle kinds (`Handle.lean:78-93`)
+ // ---------------------------------------------------------------------------
+ 
+-/// con-leche: none — arena infrastructure; Lean twin: proof/ConRon/Arena/Handle.lean:90-91 EIdx
+-/// An expression handle (DESIGN.md §8.3).
++/// An expression handle (`5` bytes, `align = 1`).
+ pub struct EIdx {
+-    pub word: u32,
++    pub word: Word40,
+ }
+ 
+-/// con-leche: none — arena infrastructure; Lean twin: proof/ConRon/Arena/Handle.lean:92-93 NIdx
+-/// A name handle (DESIGN.md §8.3).
++/// A name handle (`5` bytes, `align = 1`).
+ pub struct NIdx {
+-    pub word: u32,
++    pub word: Word40,
+ }
+ 
+-/// con-leche: none — arena infrastructure; Lean twin: proof/ConRon/Arena/Handle.lean:94-95 LIdx
+-/// A level handle (DESIGN.md §8.3).
++/// A level handle (`5` bytes, `align = 1`).
+ pub struct LIdx {
+-    pub word: u32,
++    pub word: Word40,
+ }
+ 
+-/// con-leche: none — arena infrastructure; Lean twin: proof/ConRon/Arena/Handle.lean:96-97 LsIdx
+-/// A level-list handle (DESIGN.md §8.3).
++/// A level-list handle (`5` bytes, `align = 1`).
+ pub struct LsIdx {
+-    pub word: u32,
++    pub word: Word40,
+ }
+ 
+ 
+@@ -225,20 +242,20 @@ impl EIdx {
+     /// generated Lean (measured, P4a — "Name clash detected: … bound to the
+     /// same name").  The Lean twin dodges the same collision from the other
+     /// side, by naming `Idx`'s constructor `ofWord` so that `Idx.mk` is free.
+-    pub fn pack(tag: u32, tier: u32, idx: u32) -> EIdx {
++    pub fn pack(tag: u32, tier: u32, idx: u64) -> EIdx {
+         EIdx { word: word_mk(tag, tier, idx) }
+     }
+ 
+     /// con-leche: none — arena infrastructure; Lean twin: proof/ConRon/Arena/Handle.lean:139-142 Idx.mkWide
+     /// The handle of an expression `app` node, the one wide shape (DESIGN.md
+     /// §8.3).
+-    pub fn pack_wide(tier: u32, idx: u32) -> EIdx {
++    pub fn pack_wide(tier: u32, idx: u64) -> EIdx {
+         EIdx { word: word_mk_wide(tier, idx) }
+     }
+ 
+     /// con-leche: none — arena infrastructure; Lean twin: proof/ConRon/Arena/Handle.lean:86 Idx.ofWord
+-    pub fn of_word(w: u32) -> EIdx {
+-        EIdx { word: w }
++    pub fn of_word(w: u64) -> EIdx {
++        EIdx { word: Word40::from_u64(w) }
+     }
+ 
+     /// con-leche: none — arena infrastructure; Lean twin: proof/ConRon/Arena/Handle.lean:148-151 Idx.tag
+@@ -277,13 +294,13 @@ impl NIdx {
+     /// generated Lean (measured, P4a — "Name clash detected: … bound to the
+     /// same name").  The Lean twin dodges the same collision from the other
+     /// side, by naming `Idx`'s constructor `ofWord` so that `Idx.mk` is free.
+-    pub fn pack(tag: u32, tier: u32, idx: u32) -> NIdx {
++    pub fn pack(tag: u32, tier: u32, idx: u64) -> NIdx {
+         NIdx { word: word_mk(tag, tier, idx) }
+     }
+ 
+     /// con-leche: none — arena infrastructure; Lean twin: proof/ConRon/Arena/Handle.lean:86 Idx.ofWord
+-    pub fn of_word(w: u32) -> NIdx {
+-        NIdx { word: w }
++    pub fn of_word(w: u64) -> NIdx {
++        NIdx { word: Word40::from_u64(w) }
+     }
+ 
+     /// con-leche: none — arena infrastructure; Lean twin: proof/ConRon/Arena/Handle.lean:148-151 Idx.tag
+@@ -316,13 +333,13 @@ impl LIdx {
+     /// generated Lean (measured, P4a — "Name clash detected: … bound to the
+     /// same name").  The Lean twin dodges the same collision from the other
+     /// side, by naming `Idx`'s constructor `ofWord` so that `Idx.mk` is free.
+-    pub fn pack(tag: u32, tier: u32, idx: u32) -> LIdx {
++    pub fn pack(tag: u32, tier: u32, idx: u64) -> LIdx {
+         LIdx { word: word_mk(tag, tier, idx) }
+     }
+ 
+     /// con-leche: none — arena infrastructure; Lean twin: proof/ConRon/Arena/Handle.lean:86 Idx.ofWord
+-    pub fn of_word(w: u32) -> LIdx {
+-        LIdx { word: w }
++    pub fn of_word(w: u64) -> LIdx {
++        LIdx { word: Word40::from_u64(w) }
+     }
+ 
+     /// con-leche: none — arena infrastructure; Lean twin: proof/ConRon/Arena/Handle.lean:148-151 Idx.tag
+@@ -360,13 +377,13 @@ impl LsIdx {
+     /// generated Lean (measured, P4a — "Name clash detected: … bound to the
+     /// same name").  The Lean twin dodges the same collision from the other
+     /// side, by naming `Idx`'s constructor `ofWord` so that `Idx.mk` is free.
+-    pub fn pack(tag: u32, tier: u32, idx: u32) -> LsIdx {
++    pub fn pack(tag: u32, tier: u32, idx: u64) -> LsIdx {
+         LsIdx { word: word_mk(tag, tier, idx) }
+     }
+ 
+     /// con-leche: none — arena infrastructure; Lean twin: proof/ConRon/Arena/Handle.lean:86 Idx.ofWord
+-    pub fn of_word(w: u32) -> LsIdx {
+-        LsIdx { word: w }
++    pub fn of_word(w: u64) -> LsIdx {
++        LsIdx { word: Word40::from_u64(w) }
+     }
+ 
+     /// con-leche: none — arena infrastructure; Lean twin: proof/ConRon/Arena/Handle.lean:148-151 Idx.tag
+@@ -400,7 +417,7 @@ impl LsIdx {
+ impl Hashable for EIdx {
+     /// con-leche: none — arena infrastructure; Lean twin: proof/ConRon/Arena/Handle.lean:112-114 instHashableIdx
+     fn hash64(&self) -> u64 {
+-        self.word as u64
++        self.word.to_u64()
+     }
+ }
+ 
+@@ -408,7 +425,7 @@ impl Hashable for EIdx {
+ impl Hashable for NIdx {
+     /// con-leche: none — arena infrastructure; Lean twin: proof/ConRon/Arena/Handle.lean:112-114 instHashableIdx
+     fn hash64(&self) -> u64 {
+-        self.word as u64
++        self.word.to_u64()
+     }
+ }
+ 
+@@ -416,7 +433,7 @@ impl Hashable for NIdx {
+ impl Hashable for LIdx {
+     /// con-leche: none — arena infrastructure; Lean twin: proof/ConRon/Arena/Handle.lean:112-114 instHashableIdx
+     fn hash64(&self) -> u64 {
+-        self.word as u64
++        self.word.to_u64()
+     }
+ }
+ 
+@@ -424,7 +441,7 @@ impl Hashable for LIdx {
+ impl Hashable for LsIdx {
+     /// con-leche: none — arena infrastructure; Lean twin: proof/ConRon/Arena/Handle.lean:112-114 instHashableIdx
+     fn hash64(&self) -> u64 {
+-        self.word as u64
++        self.word.to_u64()
+     }
+ }
+ 
+@@ -641,15 +658,30 @@ mod tests {
+             }
+         }
+         // the largest narrow word sits just below the scratch wide range
+-        assert_eq!(word_mk(15, TIER_S, IDX_CAP - 1), TIER_SPAN + WIDE_CAP - 1);
++        assert_eq!(word_mk(15, TIER_S, IDX_CAP - 1).to_u64(), TIER_SPAN + WIDE_CAP - 1);
++        assert_eq!(core::mem::size_of::<EIdx>(), 5);
++        assert_eq!(core::mem::align_of::<EIdx>(), 1);
+     }
+ 
+-    /// The wide shape: `app` handles up to `2^30 - 1`, past the `2^27` the
+-    /// layout before task #133 gave every constructor.
++    /// The wide shape: `app` handles up to `2^38 - 1`, past the 32-bit `2^30`
++    /// cap that previously declined large exports (`constantterm/gln`).
+     #[test]
+     fn wide_roundtrip_at_the_edges() {
+         for &tier in [TIER_P, TIER_S].iter() {
+-            for &idx in [0, 1, IDX_CAP - 1, IDX_CAP, 134217727, 134217728, WIDE_CAP - 1].iter() {
++            for &idx in [
++                0,
++                1,
++                67108864,
++                1073741824,
++                1440000000,
++                4294967296,
++                IDX_CAP - 1,
++                IDX_CAP,
++                WIDE_CAP - 2,
++                WIDE_CAP - 1,
++            ]
++            .iter()
++            {
+                 let h = EIdx::pack_wide(tier, idx);
+                 assert!(h.is_wide());
+                 assert_eq!(h.tag(), ETAG_APP);
+@@ -658,13 +690,13 @@ mod tests {
+                 assert_eq!(h.is_persistent(), tier == TIER_P);
+             }
+         }
+-        assert_eq!(word_mk_wide(TIER_P, 0), WIDE_CAP);
+-        assert_eq!(word_mk_wide(TIER_S, WIDE_CAP - 1), u32::MAX);
++        assert_eq!(word_mk_wide(TIER_P, 0).to_u64(), WIDE_CAP);
++        assert_eq!(word_mk_wide(TIER_S, WIDE_CAP - 1).to_u64(), WORD40_MAX);
+         // the zero word is narrow: tag 0, persistent, slot 0
+-        assert!(!word_is_wide(0));
+-        assert_eq!(word_tag(0), 0);
+-        assert_eq!(word_index(0), 0);
+-        assert!(word_is_persistent(0));
++        assert!(!word_is_wide(Word40::ZERO));
++        assert_eq!(word_tag(Word40::ZERO), 0);
++        assert_eq!(word_index(Word40::ZERO), 0);
++        assert!(word_is_persistent(Word40::ZERO));
+     }
+ 
+     /// The two shapes never share a word, and a level `param` handle (tag 4,
+@@ -690,8 +722,8 @@ mod tests {
+     #[test]
+     fn tier_is_the_top_bit() {
+         for &idx in [0, 5, IDX_CAP - 1].iter() {
+-            assert_eq!(word_mk(ETAG_LAM, TIER_S, idx) - word_mk(ETAG_LAM, TIER_P, idx), TIER_SPAN);
++            assert_eq!(word_mk(ETAG_LAM, TIER_S, idx).to_u64() - word_mk(ETAG_LAM, TIER_P, idx).to_u64(), TIER_SPAN);
+         }
+-        assert_eq!(word_mk_wide(TIER_S, 7) - word_mk_wide(TIER_P, 7), TIER_SPAN);
++        assert_eq!(word_mk_wide(TIER_S, 7).to_u64() - word_mk_wide(TIER_P, 7).to_u64(), TIER_SPAN);
+     }
+ }
+diff --git a/crates/con-ron-core/src/arena/store.rs b/crates/con-ron-core/src/arena/store.rs
+index cf4c748c..2bb88f03 100644
+--- a/crates/con-ron-core/src/arena/store.rs
++++ b/crates/con-ron-core/src/arena/store.rs
+@@ -108,6 +108,7 @@ use crate::arena::handle::NTAG_NUM;
+ use crate::arena::handle::NTAG_STR;
+ use crate::arena::handle::TIER_P;
+ use crate::arena::handle::TIER_S;
++use crate::arena::handle::Word40;
+ 
+ // ---------------------------------------------------------------------------
+ // `Native` messages for the handle-index caps (DESIGN.md §8.3)
+@@ -189,8 +190,20 @@ impl DerDefault for u64 {
+ /// of the eighteen instantiations) and no hole; the twin's `Tbl` keeps its two
+ /// fields and the refinement reads `rows.map (·.1)` for `nodes` and
+ /// `rows.map (·.2)` for `der`.
++/// Grow large arena columns by +12.5% instead of doubling once above `2^25`
++/// (`33.5M`) elements so billion-node columns don't waste 50% capacity slack.
++#[inline(always)]
++pub fn push_compact<T>(v: &mut Vec<T>, x: T) {
++    let len = v.len();
++    if len == v.capacity() && len >= (1 << 25) {
++        v.reserve_exact(len / 8);
++    }
++    v.push(x);
++}
++
+ pub struct Tbl<A, I, D> {
+-    pub rows: Vec<(A, D)>,
++    pub nodes: Vec<A>,
++    pub der: Vec<D>,
+     pub cons: ConsMap<I>,
+ }
+ 
+@@ -206,13 +219,13 @@ where
+ {
+     /// con-leche: none — arena infrastructure; Lean twin: proof/ConRon/Arena/Store.lean:77-78 Tbl.empty
+     pub fn empty() -> Tbl<A, I, D> {
+-        Tbl { rows: Vec::new(), cons: ConsMap::new() }
++        Tbl { nodes: Vec::new(), der: Vec::new(), cons: ConsMap::new() }
+     }
+ 
+     /// con-leche: none — arena infrastructure; Lean twin: proof/ConRon/Arena/Store.lean:82-83 Tbl.size
+     /// How many nodes this constructor has in this tier.
+     pub fn size(&self) -> usize {
+-        self.rows.len()
++        self.nodes.len()
+     }
+ 
+     /// con-leche: none — arena infrastructure; Lean twin: proof/ConRon/Arena/Store.lean:85-86 Tbl.node?
+@@ -220,10 +233,10 @@ where
+     /// explicit here because Aeneas models indexing and `len`, not `Vec::get`.
+     #[inline(always)]
+     pub fn node(&self, n: usize) -> Option<&A> {
+-        if n >= self.rows.len() {
++        if n >= self.nodes.len() {
+             None
+         } else {
+-            Some(&self.rows[n].0)
++            Some(&self.nodes[n])
+         }
+     }
+ 
+@@ -231,118 +244,47 @@ where
+     /// Read one derived word (`der_default` out of range).
+     #[inline(always)]
+     pub fn der_at(&self, n: usize) -> D {
+-        if n >= self.rows.len() {
++        if n >= self.der.len() {
+             D::der_default()
+         } else {
+-            self.rows[n].1.dup2()
++            self.der[n].dup2()
+         }
+     }
+ 
+-    /// con-leche: none — arena infrastructure (task #97-P6-17, #98-NATIVE)
+-    /// **This constructor's array of this tier has no room for another node**:
+-    /// a narrow handle word gives the index 26 bits (`IDX_CAP`, §8.3).  This is
+-    /// exactly the twin's capacity test (`n < Idx.idxCap` in
+-    /// `Arena/Monad.lean`'s interns), so a `Native` here is the twin's
+-    /// `.native` at the same point (task #98-NATIVE).
+-    ///
+-    /// It used to be `… || self.cons.is_saturated_full()` as well (a query
+-    /// deleted unused since, task #105).  That
+-    /// disjunct cannot fire below `WIDE_CAP`: the cons table holds one entry
+-    /// per row, so at most `2^30` entries, and a table at its load limit with
+-    /// that many has far fewer than `usize::MAX / 2` slots on any target the
+-    /// port builds for (32 or 64 bits).  It is dropped so that the port's
+-    /// test is purely size-based, as the twin's is; `ConsMap::insert`'s
+-    /// precondition (the table not saturated) is then the unreachability just
+-    /// stated, and the model's `try_resize` still fails (an Aeneas panic, which
+-    /// Theorem 2 excludes) rather than overwriting a live entry.
+     pub fn full(&self) -> bool {
+-        self.rows.len() >= IDX_CAP as usize
++        self.nodes.len() >= IDX_CAP as usize
+     }
+ 
+-    /// con-leche: none — arena infrastructure (task #133)
+-    /// `full` at the WIDE cap: the expression `app` array's, whose handles
+-    /// give the index 30 bits (`WIDE_CAP`, §8.3).  The twin's test is
+-    /// `n < Idx.wideCap` at the same points.
+     pub fn full_wide(&self) -> bool {
+-        self.rows.len() >= WIDE_CAP as usize
++        self.nodes.len() >= WIDE_CAP as usize
+     }
+ 
+     /// con-leche: none — arena infrastructure; Lean twin: proof/ConRon/Arena/Store.lean:94-95 Tbl.find?
+     /// The cons-table probe.
+     pub fn find(&self, a: &A) -> Option<I> {
+-        self.cons.get(&self.rows, a)
++        self.cons.get(&self.nodes, a)
+     }
+ 
+-    /// con-leche: none — arena infrastructure (task #97-P6-17); Lean twin:
+-    /// **none owed** — the cons-table probe that also hands back the slot a
+-    /// miss would be written at.  `find?` is its second component, and the
+-    /// twin keeps `find?` then `push`: the pair is `Refine/HashMap2.lean`'s
+-    /// `find_slot_spec` on the table's view, which says it means what
+-    /// `insert` means, so
+-    /// the refinement ABSORBS the split (the slot index is a representation
+-    /// and `find_slot`'s `ensure_slots` is an allocation).
+-    ///
+-    /// It is what makes an interning miss cost ONE hash and ONE probe run
+-    /// instead of two (task #97-survey's N2): `find` then `push` probed the
+-    /// same table for the same record twice, and between the two the caller
+-    /// only computes the derived word and the handle.
+     pub fn find_slot(&mut self, a: &A) -> (usize, Option<I>) {
+-        self.cons.find_slot(&self.rows, a)
++        self.cons.find_slot(&self.nodes, a)
+     }
+ 
+-    /// con-leche: none — arena infrastructure (task #97-P6-17); Lean twin:
+-    /// **none owed** — `Tbl.push` with the cons row written at the slot
+-    /// `find_slot` returned.  Same value as `push`; see `find_slot`.  The row
+-    /// goes first: the slot holds only `i`, whose key is the row it names, so
+-    /// the row must exist before the table can rehash it.  The caller's `i`
+-    /// names the row appended here (`i.row() == self.size()` before the call:
+-    /// every caller packs `i` from `size()`, `Refine2/Specs.lean`'s `RowIs`).
+     pub fn push_at(&mut self, at: usize, a: A, d: D, i: I) {
+-        self.rows.push((a, d));
+-        self.cons.insert_at(&self.rows, at, i);
++        push_compact(&mut self.nodes, a);
++        push_compact(&mut self.der, d);
++        self.cons.insert_at(&self.nodes, at, i);
+     }
+ 
+-    /// con-leche: none — arena infrastructure; Lean twin: proof/ConRon/Arena/Store.lean:97-102 Tbl.push
+-    /// Append a node with its derived word and register it in the cons table.
+-    /// The Lean stores the record twice, as the array element and as the cons
+-    /// key; here it is stored once, in the row, and the table binds the handle
+-    /// under the row's record (task #148).  `i` names the appended row, as in
+-    /// `push_at`.
+     pub fn push(&mut self, a: A, d: D, i: I) {
+-        let n = self.rows.len();
+-        self.rows.push((a, d));
+-        let _ = self.cons.insert(&self.rows, &self.rows[n].0, i);
++        let n = self.nodes.len();
++        push_compact(&mut self.nodes, a);
++        push_compact(&mut self.der, d);
++        let _ = self.cons.insert(&self.nodes, &self.nodes[n], i);
+     }
+ 
+-    /// con-leche: none — arena infrastructure (task #97-P6-1); Lean twin:
+-    /// `proof/ConRon/Arena/Store.lean:77-78 Tbl.empty` — the same VALUE as
+-    /// `empty`, with the cons table's slot array kept (`ConsMap::clear_fit`,
+-    /// `arena::core_state::reset_map`'s policy).  The scratch tier is emptied twice
+-    /// per declaration (`freeze` and `thaw`, or `clear_scratch` twice on a
+-    /// phase-B worker), 57 362 times on
+-    /// `Init`, and task #97-P4f measured the bucket arrays growing back from
+-    /// `MIN_CAPACITY` at 15.6 % of the run.
+-    ///
+-    /// The node column is *not* kept, and that is deliberate: Aeneas
+-    /// models neither `Vec::clear` nor `Vec::truncate` (task #97-P4a's third
+-    /// extraction rule), so keeping it would cost an external hole, and
+-    /// what it would buy is the column's re-growth alone — under the 0.9 %
+-    /// the same profile attributes to `RawVec::finish_grow` over the whole
+-    /// run, persistent tier included.  `Vec::new` allocates nothing.
+-    ///
+-    /// **Nor are they PRE-SIZED, and that is measured** (task #97-P6-4a,
+-    /// §8.6's item 4: "size `enter_scratch` from the previous declaration's
+-    /// high-water mark").  `Vec::with_capacity(self.rows.len())` here needs
+-    /// no hole — `with_capacity` is modelled and is `[]` abstractly — and a
+-    /// tier that shrinks would still shrink, the size being the last LENGTH
+-    /// and never the last capacity.  It was worth −0.08 % of `Init`'s
+-    /// instructions against `ron::hashmap`'s chained table and **+0.08 %**
+-    /// against `ron::hashmap2`'s (413.74 G without it, 414.05 G with, on the
+-    /// same tree), because it trades the doubling ladder for one allocation
+-    /// per table per declaration and the ladder is three or four rungs from
+-    /// zero.  So the lever stays priced and untaken.
+     pub fn reset(&mut self) {
+-        self.rows = Vec::new();
++        self.nodes = Vec::new();
++        self.der = Vec::new();
+         self.cons.clear_fit()
+     }
+ 
+@@ -920,8 +862,8 @@ impl Hashable for FVarNode {
+ /// 110.1 G cycles against the bare packing's 108.5–109.9 G, i.e. the extra
+ /// mixing costs on both columns and buys no shorter probe.  Two handle words
+ /// as one `u64`: one `or` and one shift.
+-fn pack2(a: u32, b: u32) -> u64 {
+-    (a as u64) | ((b as u64) << 32)
++fn pack2(a: Word40, b: Word40) -> u64 {
++    a.to_u64().rotate_left(24) ^ b.to_u64().wrapping_mul(0x9e3779b97f4a7c15)
+ }
+ 
+ /// con-leche: none — arena infrastructure (task #97-P6-13); Lean twin: none —
+@@ -1389,17 +1331,17 @@ impl NTables {
+     pub fn push(&mut self, v: NNodeView, d: u64, tier: u32) -> NIdx {
+         match v {
+             NNodeView::Anonymous => {
+-                let i: NIdx = NIdx::pack(NTAG_ANONYMOUS, tier, self.anons.size() as u32);
++                let i: NIdx = NIdx::pack(NTAG_ANONYMOUS, tier, self.anons.size() as u64);
+                 self.anons.push(AnonNode {}, d, i.dup2());
+                 i
+             }
+             NNodeView::Str(p, s) => {
+-                let i: NIdx = NIdx::pack(NTAG_STR, tier, self.strs.size() as u32);
++                let i: NIdx = NIdx::pack(NTAG_STR, tier, self.strs.size() as u64);
+                 self.strs.push(StrNode { pre: p, s }, d, i.dup2());
+                 i
+             }
+             NNodeView::Num(p, n) => {
+-                let i: NIdx = NIdx::pack(NTAG_NUM, tier, self.nums.size() as u32);
++                let i: NIdx = NIdx::pack(NTAG_NUM, tier, self.nums.size() as u64);
+                 self.nums.push(NumNode { pre: p, n }, d, i.dup2());
+                 i
+             }
+@@ -1632,7 +1574,7 @@ impl NStore {
+                                 Err(CheckError::Native(code_points(&M_N_CAP)))
+                             } else {
+                                 let i: NIdx =
+-                                    NIdx::pack(NTAG_STR, TIER_S, self.scr.strs.size() as u32);
++                                    NIdx::pack(NTAG_STR, TIER_S, self.scr.strs.size() as u64);
+                                 self.scr.strs.push(node, d, i.dup2());
+                                 Ok(i)
+                             }
+@@ -1641,7 +1583,7 @@ impl NStore {
+                 } else if self.pers.strs.full() {
+                     Err(CheckError::Native(code_points(&M_N_CAP)))
+                 } else {
+-                    let i: NIdx = NIdx::pack(NTAG_STR, TIER_P, self.pers.strs.size() as u32);
++                    let i: NIdx = NIdx::pack(NTAG_STR, TIER_P, self.pers.strs.size() as u64);
+                     self.pers.strs.push(node, d, i.dup2());
+                     Ok(i)
+                 }
+@@ -1823,27 +1765,27 @@ impl LTables {
+     pub fn push(&mut self, v: LNodeView, d: LDer, tier: u32) -> LIdx {
+         match v {
+             LNodeView::Zero => {
+-                let i: LIdx = LIdx::pack(LTAG_ZERO, tier, self.zeros.size() as u32);
++                let i: LIdx = LIdx::pack(LTAG_ZERO, tier, self.zeros.size() as u64);
+                 self.zeros.push(ZeroNode {}, d, i.dup2());
+                 i
+             }
+             LNodeView::Succ(u) => {
+-                let i: LIdx = LIdx::pack(LTAG_SUCC, tier, self.succs.size() as u32);
++                let i: LIdx = LIdx::pack(LTAG_SUCC, tier, self.succs.size() as u64);
+                 self.succs.push(SuccNode { u }, d, i.dup2());
+                 i
+             }
+             LNodeView::Max(u, w) => {
+-                let i: LIdx = LIdx::pack(LTAG_MAX, tier, self.maxs.size() as u32);
++                let i: LIdx = LIdx::pack(LTAG_MAX, tier, self.maxs.size() as u64);
+                 self.maxs.push(BinLNode { u, v: w }, d, i.dup2());
+                 i
+             }
+             LNodeView::Imax(u, w) => {
+-                let i: LIdx = LIdx::pack(LTAG_IMAX, tier, self.imaxs.size() as u32);
++                let i: LIdx = LIdx::pack(LTAG_IMAX, tier, self.imaxs.size() as u64);
+                 self.imaxs.push(BinLNode { u, v: w }, d, i.dup2());
+                 i
+             }
+             LNodeView::Param(n) => {
+-                let i: LIdx = LIdx::pack(LTAG_PARAM, tier, self.params.size() as u32);
++                let i: LIdx = LIdx::pack(LTAG_PARAM, tier, self.params.size() as u64);
+                 self.params.push(ParamNode { n }, d, i.dup2());
+                 i
+             }
+@@ -2152,7 +2094,7 @@ impl LsTables {
+ 
+     /// con-leche: none — arena infrastructure; Lean twin: proof/ConRon/Arena/Store.lean:97-102 LsTables.push
+     pub fn push(&mut self, v: LsNodeView, d: LDer, tier: u32) -> LsIdx {
+-        let i: LsIdx = LsIdx::pack(LSTAG_LIST, tier, self.lists.size() as u32);
++        let i: LsIdx = LsIdx::pack(LSTAG_LIST, tier, self.lists.size() as u64);
+         self.lists.push(ListNode { us: v }, d, i.dup2());
+         i
+     }
+@@ -2758,52 +2700,52 @@ impl ETables {
+     pub fn push(&mut self, v: ENodeView, d: u64, tier: u32) -> EIdx {
+         match v {
+             ENodeView::BVar(i) => {
+-                let h: EIdx = EIdx::pack(ETAG_BVAR, tier, self.bvars.size() as u32);
++                let h: EIdx = EIdx::pack(ETAG_BVAR, tier, self.bvars.size() as u64);
+                 self.bvars.push(BVarNode { i }, d, h.dup2());
+                 h
+             }
+             ENodeView::FVar(idx, ty) => {
+-                let h: EIdx = EIdx::pack(ETAG_FVAR, tier, self.fvars.size() as u32);
++                let h: EIdx = EIdx::pack(ETAG_FVAR, tier, self.fvars.size() as u64);
+                 self.fvars.push(FVarNode { idx, ty }, d, h.dup2());
+                 h
+             }
+             ENodeView::Sort(u) => {
+-                let h: EIdx = EIdx::pack(ETAG_SORT, tier, self.sorts.size() as u32);
++                let h: EIdx = EIdx::pack(ETAG_SORT, tier, self.sorts.size() as u64);
+                 self.sorts.push(SortNode { u }, d, h.dup2());
+                 h
+             }
+             ENodeView::Const(n, us) => {
+-                let h: EIdx = EIdx::pack(ETAG_CONST, tier, self.consts.size() as u32);
++                let h: EIdx = EIdx::pack(ETAG_CONST, tier, self.consts.size() as u64);
+                 self.consts.push(ConstNode { n, us }, d, h.dup2());
+                 h
+             }
+             ENodeView::App(f, a) => {
+-                let h: EIdx = EIdx::pack_wide(tier, self.apps.size() as u32);
++                let h: EIdx = EIdx::pack_wide(tier, self.apps.size() as u64);
+                 self.apps.push(AppNode { f, a }, d, h.dup2());
+                 h
+             }
+             ENodeView::Lam(ty, b) => {
+-                let h: EIdx = EIdx::pack(ETAG_LAM, tier, self.lams.size() as u32);
++                let h: EIdx = EIdx::pack(ETAG_LAM, tier, self.lams.size() as u64);
+                 self.lams.push(BindNode { ty, body: b }, d, h.dup2());
+                 h
+             }
+             ENodeView::ForallE(ty, b) => {
+-                let h: EIdx = EIdx::pack(ETAG_FORALL_E, tier, self.foralls.size() as u32);
++                let h: EIdx = EIdx::pack(ETAG_FORALL_E, tier, self.foralls.size() as u64);
+                 self.foralls.push(BindNode { ty, body: b }, d, h.dup2());
+                 h
+             }
+             ENodeView::LetE(ty, val, b) => {
+-                let h: EIdx = EIdx::pack(ETAG_LET_E, tier, self.lets.size() as u32);
++                let h: EIdx = EIdx::pack(ETAG_LET_E, tier, self.lets.size() as u64);
+                 self.lets.push(LetNode { ty, val, body: b }, d, h.dup2());
+                 h
+             }
+             ENodeView::Lit(l) => {
+-                let h: EIdx = EIdx::pack(ETAG_LIT, tier, self.lits.size() as u32);
++                let h: EIdx = EIdx::pack(ETAG_LIT, tier, self.lits.size() as u64);
+                 self.lits.push(lit_node(l), d, h.dup2());
+                 h
+             }
+             ENodeView::Proj(n, i, e) => {
+-                let h: EIdx = EIdx::pack(ETAG_PROJ, tier, self.projs.size() as u32);
++                let h: EIdx = EIdx::pack(ETAG_PROJ, tier, self.projs.size() as u64);
+                 self.projs.push(ProjNode { n, i, e }, d, h.dup2());
+                 h
+             }
+@@ -3677,7 +3619,7 @@ impl EStore {
+                             } else {
+                                 let d: u64 = self.der_of_bvar(r.i);
+                                 let h: EIdx =
+-                                    EIdx::pack(ETAG_BVAR, TIER_S, self.scr.bvars.size() as u32);
++                                    EIdx::pack(ETAG_BVAR, TIER_S, self.scr.bvars.size() as u64);
+                                 self.scr.bvars.push_at(at.0, r, d, h.dup2());
+                                 Ok(h)
+                             }
+@@ -3687,7 +3629,7 @@ impl EStore {
+                     Err(CheckError::Native(code_points(&M_E_CAP)))
+                 } else {
+                     let d: u64 = self.der_of_bvar(r.i);
+-                    let h: EIdx = EIdx::pack(ETAG_BVAR, TIER_P, self.pers.bvars.size() as u32);
++                    let h: EIdx = EIdx::pack(ETAG_BVAR, TIER_P, self.pers.bvars.size() as u64);
+                     self.pers.bvars.push(r, d, h.dup2());
+                     Ok(h)
+                 }
+@@ -3743,7 +3685,7 @@ impl EStore {
+                             } else {
+                                 let d: u64 = self.der_of_fvar(pers, r.idx, &r.ty);
+                                 let h: EIdx =
+-                                    EIdx::pack(ETAG_FVAR, TIER_S, self.scr.fvars.size() as u32);
++                                    EIdx::pack(ETAG_FVAR, TIER_S, self.scr.fvars.size() as u64);
+                                 self.scr.fvars.push_at(at.0, r, d, h.dup2());
+                                 Ok(h)
+                             }
+@@ -3753,7 +3695,7 @@ impl EStore {
+                     Err(CheckError::Native(code_points(&M_E_CAP)))
+                 } else {
+                     let d: u64 = self.der_of_fvar(pers, r.idx, &r.ty);
+-                    let h: EIdx = EIdx::pack(ETAG_FVAR, TIER_P, self.pers.fvars.size() as u32);
++                    let h: EIdx = EIdx::pack(ETAG_FVAR, TIER_P, self.pers.fvars.size() as u64);
+                     self.pers.fvars.push(r, d, h.dup2());
+                     Ok(h)
+                 }
+@@ -3809,7 +3751,7 @@ impl EStore {
+                             } else {
+                                 let d: u64 = self.der_of_sort(pers, &r.u);
+                                 let h: EIdx =
+-                                    EIdx::pack(ETAG_SORT, TIER_S, self.scr.sorts.size() as u32);
++                                    EIdx::pack(ETAG_SORT, TIER_S, self.scr.sorts.size() as u64);
+                                 self.scr.sorts.push_at(at.0, r, d, h.dup2());
+                                 Ok(h)
+                             }
+@@ -3819,7 +3761,7 @@ impl EStore {
+                     Err(CheckError::Native(code_points(&M_E_CAP)))
+                 } else {
+                     let d: u64 = self.der_of_sort(pers, &r.u);
+-                    let h: EIdx = EIdx::pack(ETAG_SORT, TIER_P, self.pers.sorts.size() as u32);
++                    let h: EIdx = EIdx::pack(ETAG_SORT, TIER_P, self.pers.sorts.size() as u64);
+                     self.pers.sorts.push(r, d, h.dup2());
+                     Ok(h)
+                 }
+@@ -3867,7 +3809,7 @@ impl EStore {
+                             } else {
+                                 let d: u64 = self.der_of_const(pers, &r.n, &r.us);
+                                 let h: EIdx =
+-                                    EIdx::pack(ETAG_CONST, TIER_S, self.scr.consts.size() as u32);
++                                    EIdx::pack(ETAG_CONST, TIER_S, self.scr.consts.size() as u64);
+                                 self.scr.consts.push_at(at.0, r, d, h.dup2());
+                                 Ok(h)
+                             }
+@@ -3877,7 +3819,7 @@ impl EStore {
+                     Err(CheckError::Native(code_points(&M_E_CAP)))
+                 } else {
+                     let d: u64 = self.der_of_const(pers, &r.n, &r.us);
+-                    let h: EIdx = EIdx::pack(ETAG_CONST, TIER_P, self.pers.consts.size() as u32);
++                    let h: EIdx = EIdx::pack(ETAG_CONST, TIER_P, self.pers.consts.size() as u64);
+                     self.pers.consts.push(r, d, h.dup2());
+                     Ok(h)
+                 }
+@@ -3925,7 +3867,7 @@ impl EStore {
+                             } else {
+                                 let d: u64 = self.der_of_app(pers, &r.f, &r.a);
+                                 let h: EIdx =
+-                                    EIdx::pack_wide(TIER_S, self.scr.apps.size() as u32);
++                                    EIdx::pack_wide(TIER_S, self.scr.apps.size() as u64);
+                                 self.scr.apps.push_at(at.0, r, d, h.dup2());
+                                 Ok(h)
+                             }
+@@ -3935,7 +3877,7 @@ impl EStore {
+                     Err(CheckError::Native(code_points(&M_E_CAP)))
+                 } else {
+                     let d: u64 = self.der_of_app(pers, &r.f, &r.a);
+-                    let h: EIdx = EIdx::pack_wide(TIER_P, self.pers.apps.size() as u32);
++                    let h: EIdx = EIdx::pack_wide(TIER_P, self.pers.apps.size() as u64);
+                     self.pers.apps.push(r, d, h.dup2());
+                     Ok(h)
+                 }
+@@ -3984,7 +3926,7 @@ impl EStore {
+                             } else {
+                                 let d: u64 = self.der_of_bind_at(pers, 29, &r.ty, &r.body);
+                                 let h: EIdx =
+-                                    EIdx::pack(ETAG_LAM, TIER_S, self.scr.lams.size() as u32);
++                                    EIdx::pack(ETAG_LAM, TIER_S, self.scr.lams.size() as u64);
+                                 self.scr.lams.push_at(at.0, r, d, h.dup2());
+                                 Ok(h)
+                             }
+@@ -3994,7 +3936,7 @@ impl EStore {
+                     Err(CheckError::Native(code_points(&M_E_CAP)))
+                 } else {
+                     let d: u64 = self.der_of_bind_at(pers, 29, &r.ty, &r.body);
+-                    let h: EIdx = EIdx::pack(ETAG_LAM, TIER_P, self.pers.lams.size() as u32);
++                    let h: EIdx = EIdx::pack(ETAG_LAM, TIER_P, self.pers.lams.size() as u64);
+                     self.pers.lams.push(r, d, h.dup2());
+                     Ok(h)
+                 }
+@@ -4043,7 +3985,7 @@ impl EStore {
+                             } else {
+                                 let d: u64 = self.der_of_bind_at(pers, 31, &r.ty, &r.body);
+                                 let h: EIdx =
+-                                    EIdx::pack(ETAG_FORALL_E, TIER_S, self.scr.foralls.size() as u32);
++                                    EIdx::pack(ETAG_FORALL_E, TIER_S, self.scr.foralls.size() as u64);
+                                 self.scr.foralls.push_at(at.0, r, d, h.dup2());
+                                 Ok(h)
+                             }
+@@ -4053,7 +3995,7 @@ impl EStore {
+                     Err(CheckError::Native(code_points(&M_E_CAP)))
+                 } else {
+                     let d: u64 = self.der_of_bind_at(pers, 31, &r.ty, &r.body);
+-                    let h: EIdx = EIdx::pack(ETAG_FORALL_E, TIER_P, self.pers.foralls.size() as u32);
++                    let h: EIdx = EIdx::pack(ETAG_FORALL_E, TIER_P, self.pers.foralls.size() as u64);
+                     self.pers.foralls.push(r, d, h.dup2());
+                     Ok(h)
+                 }
+@@ -4105,7 +4047,7 @@ impl EStore {
+                             } else {
+                                 let d: u64 = self.der_of_let_at(pers, &r.ty, &r.val, &r.body);
+                                 let h: EIdx =
+-                                    EIdx::pack(ETAG_LET_E, TIER_S, self.scr.lets.size() as u32);
++                                    EIdx::pack(ETAG_LET_E, TIER_S, self.scr.lets.size() as u64);
+                                 self.scr.lets.push_at(at.0, r, d, h.dup2());
+                                 Ok(h)
+                             }
+@@ -4115,7 +4057,7 @@ impl EStore {
+                     Err(CheckError::Native(code_points(&M_E_CAP)))
+                 } else {
+                     let d: u64 = self.der_of_let_at(pers, &r.ty, &r.val, &r.body);
+-                    let h: EIdx = EIdx::pack(ETAG_LET_E, TIER_P, self.pers.lets.size() as u32);
++                    let h: EIdx = EIdx::pack(ETAG_LET_E, TIER_P, self.pers.lets.size() as u64);
+                     self.pers.lets.push(r, d, h.dup2());
+                     Ok(h)
+                 }
+@@ -4155,7 +4097,7 @@ impl EStore {
+                             } else {
+                                 let d: u64 = der_of_lit_hash(r.h);
+                                 let h: EIdx =
+-                                    EIdx::pack(ETAG_LIT, TIER_S, self.scr.lits.size() as u32);
++                                    EIdx::pack(ETAG_LIT, TIER_S, self.scr.lits.size() as u64);
+                                 self.scr.lits.push_at(at.0, r, d, h.dup2());
+                                 Ok(h)
+                             }
+@@ -4165,7 +4107,7 @@ impl EStore {
+                     Err(CheckError::Native(code_points(&M_E_CAP)))
+                 } else {
+                     let d: u64 = der_of_lit_hash(r.h);
+-                    let h: EIdx = EIdx::pack(ETAG_LIT, TIER_P, self.pers.lits.size() as u32);
++                    let h: EIdx = EIdx::pack(ETAG_LIT, TIER_P, self.pers.lits.size() as u64);
+                     self.pers.lits.push(r, d, h.dup2());
+                     Ok(h)
+                 }
+@@ -4213,7 +4155,7 @@ impl EStore {
+                             } else {
+                                 let d: u64 = self.der_of_proj(pers, &r.n, r.i, &r.e);
+                                 let h: EIdx =
+-                                    EIdx::pack(ETAG_PROJ, TIER_S, self.scr.projs.size() as u32);
++                                    EIdx::pack(ETAG_PROJ, TIER_S, self.scr.projs.size() as u64);
+                                 self.scr.projs.push_at(at.0, r, d, h.dup2());
+                                 Ok(h)
+                             }
+@@ -4223,7 +4165,7 @@ impl EStore {
+                     Err(CheckError::Native(code_points(&M_E_CAP)))
+                 } else {
+                     let d: u64 = self.der_of_proj(pers, &r.n, r.i, &r.e);
+-                    let h: EIdx = EIdx::pack(ETAG_PROJ, TIER_P, self.pers.projs.size() as u32);
++                    let h: EIdx = EIdx::pack(ETAG_PROJ, TIER_P, self.pers.projs.size() as u64);
+                     self.pers.projs.push(r, d, h.dup2());
+                     Ok(h)
+                 }
+@@ -4605,7 +4547,7 @@ mod tests {
+         assert!(st.view_app(pers, &narrow_app).is_none());
+         // a WIDE level word reads `LTAG_PARAM`, at a real `param` handle's index
+         let p = ok(st.intern_level(pers, LNodeView::Param(foo.dup2())));
+-        let wide_level = LIdx::of_word(crate::arena::handle::word_mk_wide(TIER_P, word_index(p.word)));
++        let wide_level = LIdx::of_word(crate::arena::handle::word_mk_wide(TIER_P, word_index(p.word)).to_u64());
+         assert_eq!(wide_level.tag(), LTAG_PARAM);
+         assert!(st.ls().view(pers, &wide_level).is_none());
+         assert!(st.ls().view(pers, &p).is_some());
+diff --git a/crates/con-ron-core/src/frontend/id_table.rs b/crates/con-ron-core/src/frontend/id_table.rs
+index 959a7cf2..e447e588 100644
+--- a/crates/con-ron-core/src/frontend/id_table.rs
++++ b/crates/con-ron-core/src/frontend/id_table.rs
+@@ -52,7 +52,7 @@ pub fn id_table_get<T>(t: &IdTable<T>, i: u64) -> Option<&T> {
+ pub fn id_table_insert<T>(t: &mut IdTable<T>, i: u64, x: T) {
+     let n = t.dense.len() as u64;
+     if i == n {
+-        t.dense.push(x);
++        crate::arena::store::push_compact(&mut t.dense, x);
+     } else if i < n {
+         t.dense[i as usize] = x;
+     } else {
+diff --git a/crates/con-ron-core/src/frontend/olean/fast.rs b/crates/con-ron-core/src/frontend/olean/fast.rs
+index 5c7b9b55..0206d07c 100644
+--- a/crates/con-ron-core/src/frontend/olean/fast.rs
++++ b/crates/con-ron-core/src/frontend/olean/fast.rs
+@@ -74,23 +74,23 @@ pub fn mark(m: &mut Vec<u8>, k: u8, s: u64) {
+ /// con-leche: ConLeche/Frontend/Olean/Fast.lean:89-94 DS
+ /// The decoder's values, per slot, one array per kind (module note).
+ pub struct DS {
+-    pub names: Vec<u32>,
+-    pub levels: Vec<u32>,
+-    pub exprs: Vec<u32>,
+-    pub lists: Vec<u32>,
++    pub names: Vec<u64>,
++    pub levels: Vec<u64>,
++    pub exprs: Vec<u64>,
++    pub lists: Vec<u64>,
+ }
+ 
+ /// con-leche: ConLeche/Frontend/Olean/Fast.lean:96-102 DS.fresh
+ /// Fresh values for `n` slots.
+ pub fn ds_fresh(n: usize) -> DS {
+-    let mut names: Vec<u32> = Vec::new();
+-    names.resize(n, 0u32);
+-    let mut levels: Vec<u32> = Vec::new();
+-    levels.resize(n, 0u32);
+-    let mut exprs: Vec<u32> = Vec::new();
+-    exprs.resize(n, 0u32);
+-    let mut lists: Vec<u32> = Vec::new();
+-    lists.resize(n, 0u32);
++    let mut names: Vec<u64> = Vec::new();
++    names.resize(n, 0u64);
++    let mut levels: Vec<u64> = Vec::new();
++    levels.resize(n, 0u64);
++    let mut exprs: Vec<u64> = Vec::new();
++    exprs.resize(n, 0u64);
++    let mut lists: Vec<u64> = Vec::new();
++    lists.resize(n, 0u64);
+     DS { names, levels, exprs, lists }
+ }
+ 
+@@ -313,7 +313,7 @@ pub fn build_kind_name(pk: &OleanPins, pers: &PersTier, ar: &mut EStore, bs: &[u
+         match spec::name_node(pk, pers, ar, bs, r, 8 * p, &*st) {
+             Err(e) => Err(e),
+             Ok(h) => {
+-                st.names[p as usize] = h.word;
++                st.names[p as usize] = h.word.to_u64();
+                 Ok(())
+             }
+         }
+@@ -331,7 +331,7 @@ pub fn build_kind_level(pk: &OleanPins, pers: &PersTier, ar: &mut EStore, bs: &[
+         match spec::level_node(pk, pers, ar, bs, r, 8 * p, &*st) {
+             Err(e) => Err(e),
+             Ok(h) => {
+-                st.levels[p as usize] = h.word;
++                st.levels[p as usize] = h.word.to_u64();
+                 Ok(())
+             }
+         }
+@@ -349,7 +349,7 @@ pub fn build_kind_levels(pk: &OleanPins, pers: &PersTier, ar: &mut EStore, bs: &
+         match spec::levels_node(pk, pers, ar, bs, r, 8 * p, &*st) {
+             Err(e) => Err(e),
+             Ok(h) => {
+-                st.lists[p as usize] = h.word;
++                st.lists[p as usize] = h.word.to_u64();
+                 Ok(())
+             }
+         }
+@@ -367,7 +367,7 @@ pub fn build_kind_expr(pk: &OleanPins, pers: &PersTier, ar: &mut EStore, bs: &[u
+         match spec::expr_node(pk, pers, ar, bs, r, 8 * p, &*st) {
+             Err(e) => Err(e),
+             Ok(h) => {
+-                st.exprs[p as usize] = h.word;
++                st.exprs[p as usize] = h.word.to_u64();
+                 Ok(())
+             }
+         }
+diff --git a/crates/con-ron/src/bin/olean-compare.rs b/crates/con-ron/src/bin/olean-compare.rs
+index bf409361..11060e6c 100644
+--- a/crates/con-ron/src/bin/olean-compare.rs
++++ b/crates/con-ron/src/bin/olean-compare.rs
+@@ -140,14 +140,14 @@ fn decl_eq(pers: &PersTier, st: &AState, a: &IDeclaration, b: &IDeclaration) ->
+ 
+ /// con-leche: OleanCompare.lean:134-137 toMap
+ /// The records by first name, and how many shared one.
+-fn to_map(ds: &[IDeclaration]) -> (HashMap<u32, usize>, usize) {
+-    let mut m: HashMap<u32, usize> = HashMap::new();
++fn to_map(ds: &[IDeclaration]) -> (HashMap<u64, usize>, usize) {
++    let mut m: HashMap<u64, usize> = HashMap::new();
+     let mut dup = 0usize;
+     for (i, d) in ds.iter().enumerate() {
+         let names: Vec<NIdx> = con_ron_core::arena::env::i_declaration_names(d);
+         let k = match names.first() {
+-            Some(n) => n.word,
+-            None => u32::MAX,
++            Some(n) => n.word.to_u64(),
++            None => u64::MAX,
+         };
+         if m.contains_key(&k) {
+             dup += 1;
+@@ -421,7 +421,7 @@ fn run_reach(sp: &[String], m: &str, list: bool) -> u8 {
+     let own = worker::own_names(&l.constants);
+     let cs = worker::unskipped(&l.constants);
+     let mg = group::merged_of_list(&pk, &cs);
+-    let names: Vec<NIdx> = cs.iter().map(|c| NIdx::of_word(c.c.name.word)).collect();
++    let names: Vec<NIdx> = cs.iter().map(|c| NIdx::of_word(c.c.name.word.to_u64())).collect();
+     let ds = match emit::emit_all(&pk, &mg, &names) {
+         Err(e) => return fail_with(&e),
+         Ok(em) => match records::decls_of(pers, &st.store, em) {
+@@ -437,7 +437,7 @@ fn run_reach(sp: &[String], m: &str, list: bool) -> u8 {
+         }
+     }
+     for c in &cs {
+-        rs.extend(c.uses.iter().map(|n| NIdx::of_word(n.word)));
++        rs.extend(c.uses.iter().map(|n| NIdx::of_word(n.word.to_u64())));
+     }
+     let r = match reach::reach(&StdFs, &pk, pers, &mut st, &req.search_path, m, &w, &own, &rs) {
+         Err(e) => return fail_with(&e),
+@@ -464,7 +464,7 @@ fn run_reach(sp: &[String], m: &str, list: bool) -> u8 {
+         }
+     }
+     let groups = r.ctx.iter().filter(|d| matches!(d, IDeclaration::IndDecl(..))).count();
+-    let mods = r.homes.iter().map(|h| h.word).collect::<std::collections::HashSet<u32>>().len();
++    let mods = r.homes.iter().map(|h| h.word.to_u64()).collect::<std::collections::HashSet<u64>>().len();
+     if list {
+         for (d, h) in r.ctx.iter().zip(r.homes.iter()) {
+             let n = match con_ron_core::arena::env::i_declaration_names(d).first() {
+@@ -498,7 +498,7 @@ fn run_reach(sp: &[String], m: &str, list: bool) -> u8 {
+ /// Lean's `Name.isInternal`: lean4export's default roots leave out the constants so
+ /// named, which the reader starts from, so a record only the reader has must be so
+ /// named.
+-fn internal_name(pers: &PersTier, st: &AState, n: u32) -> bool {
++fn internal_name(pers: &PersTier, st: &AState, n: u64) -> bool {
+     let shown = driver::name_of(pers, &st.store, &NIdx::of_word(n));
+     shown.split('.').any(|c| c.starts_with('_') || c.starts_with("\u{ab}_"))
+ }
+diff --git a/crates/con-ron/tests/olean_reads.rs b/crates/con-ron/tests/olean_reads.rs
+index 22908c98..14ca97c2 100644
+--- a/crates/con-ron/tests/olean_reads.rs
++++ b/crates/con-ron/tests/olean_reads.rs
+@@ -203,14 +203,14 @@ fn the_fixtures_facts_from_their_sources() {
+         CKindF::Ctor(i, 1, 0, 0, false) => assert!(i.eq2(&tn)),
+         _ => panic!("T.b is T's constructor 1, no fields"),
+     }
+-    let nil = con_ron_core::arena::handle::LsIdx::of_word(pk.nil.word);
++    let nil = con_ron_core::arena::handle::LsIdx::of_word(pk.nil.word.to_u64());
+     let c_t = st.store.intern(&e, ENodeView::Const(tn, nil)).ok().unwrap();
+     let id_t = entry(&d.constants, &mut st, "idT").unwrap();
+-    let c_t2 = EIdx::of_word(c_t.word);
+-    let arrow = st.store.intern(&e, ENodeView::ForallE(c_t2, EIdx::of_word(c_t.word))).ok().unwrap();
++    let c_t2 = EIdx::of_word(c_t.word.to_u64());
++    let arrow = st.store.intern(&e, ENodeView::ForallE(c_t2, EIdx::of_word(c_t.word.to_u64()))).ok().unwrap();
+     assert!(id_t.ty.eq2(&arrow), "idT : T -> T");
+     let b0 = st.store.intern(&e, ENodeView::BVar(0)).ok().unwrap();
+-    let lam = st.store.intern(&e, ENodeView::Lam(EIdx::of_word(c_t.word), b0)).ok().unwrap();
++    let lam = st.store.intern(&e, ENodeView::Lam(EIdx::of_word(c_t.word.to_u64()), b0)).ok().unwrap();
+     match &id_t.kind {
+         CKindF::Defn(v, _, s) => {
+             assert!(v.eq2(&lam), "idT := fun x => x");
+@@ -256,7 +256,7 @@ impl Blocks {
+         let mut st = AState::empty();
+         let pk = spec::olean_pins(&e, &mut st.store).ok().unwrap();
+         let ty0 = sort_succ_zero(&mut st);
+-        let prop = st.store.intern(&e, ENodeView::Sort(con_ron_core::arena::handle::LIdx::of_word(pk.zero.word))).ok().unwrap();
++        let prop = st.store.intern(&e, ENodeView::Sort(con_ron_core::arena::handle::LIdx::of_word(pk.zero.word.to_u64()))).ok().unwrap();
+         Blocks { st, pk, ty0, prop }
+     }
+     fn n(&mut self, s: &str) -> NIdx {
+@@ -265,7 +265,7 @@ impl Blocks {
+     fn ent(&mut self, s: &str, kind: CKindF<NIdx, EIdx>) -> CEntry {
+         let name = self.n(s);
+         CEntry {
+-            c: CEntryF { name, level_params: Vec::new(), ty: EIdx::of_word(self.ty0.word), kind },
++            c: CEntryF { name, level_params: Vec::new(), ty: EIdx::of_word(self.ty0.word.to_u64()), kind },
+             uses: Vec::new(),
+         }
+     }

@@ -1,0 +1,418 @@
+====================================================================
+PART 1: UPSTREAM WORKSPACE TEST SUITE (`cargo test --workspace`)
+Commit: 20a52eab22c5addb379ae7371a95243bcca929c3 + con_ron_unbounded_arena_word40.patch
+Summary: 264 passed; 0 failed (24 + 7 + 1 + 219 + 1 + 12 = 264)
+====================================================================
+
+rustc: rustc 1.101.0 (4fe83d837 2026-12-22)
+cargo: cargo 1.101.0 (6b5fa4792 2026-12-16)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s
+     Running unittests src/lib.rs (target/debug/build/con-ron/6daa4a7c89a380e7/out/con_ron-6daa4a7c89a380e7)
+
+running 24 tests
+test modular::tests::sizes_and_opts ... ok
+test modular::tests::quoting ... ok
+test olean_fs::tests::invalid_code_point_fails ... ok
+test olean_fs::tests::proc_file_reads_to_its_end ... ok
+test pool::tests::merge_is_by_index_and_a_gap_is_internal ... ok
+test modular::tests::a_safe_module_reads_back ... ok
+test pool::tests::a_panic_has_no_position ... ok
+test modular::tests::the_shuffle_keeps_each_place ... ok
+test driver::tests::rendering_and_flag_values ... ok
+test modular::tests::spelling ... ok
+test modular::tests::the_compare_worker_by_name_not_rendering ... ok
+test driver::tests::freezing_and_thawing_leave_every_handle_readable ... ok
+test render::tests::names_render_escaped ... ok
+test render::tests::cps_round_trips ... ok
+test render::tests::paths_render_raw_unless_hostile ... ok
+test render::tests::words_render_quoted ... ok
+test pool::tests::pool_on_no_records_accepts ... ok
+test pool::tests::a_repeated_name_fails_at_the_repeat ... ok
+test pool::tests::parallel_all_reports_the_least_failing_index ... ok
+test olean_fs::tests::reads_go_through_the_runs_handle ... ok
+test pool::tests::pool_reports_the_first_failure_at_every_jobs ... ok
+test pool::tests::pool_accepts_a_clean_list_at_every_jobs ... ok
+test pool::tests::pool_is_the_one_worker_walk_at_every_jobs ... ok
+test pool::tests::parallel_all_partitions_the_indices ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+     Running unittests src/bin/con-ron.rs (target/debug/build/con-ron/61b944114394a394/out/con_ron-61b944114394a394)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/olean-compare.rs (target/debug/build/con-ron/b3a4852578c41b90/out/olean_compare-b3a4852578c41b90)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/olean_reads.rs (target/debug/build/con-ron/2868e1acece2879e/out/olean_reads-2868e1acece2879e)
+
+running 7 tests
+test the_names_of_the_command_line ... ok
+test the_emissions_validation ... ok
+test the_fixtures_facts_from_their_sources ... ok
+test every_partial_read_is_its_part_and_each_view_the_one_memo_read ... ok
+test reads_of_a_part_stay_files_through_the_trait ... ok
+test a_theorems_value_read_lazily_is_the_full_reads ... ok
+test a_bignum_by_halves ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.91s
+
+     Running tests/word_overflow.rs (target/debug/build/con-ron/9bd6fa30bab28431/out/word_overflow-9bd6fa30bab28431)
+
+running 1 test
+test word_overflow_is_a_native_decline ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.66s
+
+     Running unittests src/lib.rs (target/debug/build/con-ron-core/1201147428e974cc/out/con_ron_core-1201147428e974cc)
+
+running 219 tests
+test arena::cons_map::tests::cslot_preserves_full_40bit_handles ... ok
+test arena::core::tests::a_big_major_is_refused ... ok
+test arena::checker::tests::matches_pin_answers ... ok
+test arena::checker::tests::std_axiom_ok_answers ... ok
+test arena::checker::tests::the_startup_walk_interns_into_the_persistent_tier ... ok
+test arena::handle::tests::tier_is_the_top_bit ... ok
+test arena::handle::tests::wide_roundtrip_at_the_edges ... ok
+test arena::handle::tests::shapes_are_disjoint ... ok
+test arena::expr_ops::tests::t_fuel_exhaustion ... ok
+test arena::handle::tests::narrow_roundtrip_at_the_edges ... ok
+test arena::expr_ops::tests::fixture_denotes_what_it_should ... ok
+test arena::expr_ops::tests::t_scope_queries_memoized ... ok
+test arena::expr_ops::tests::intern_expr_round_trips ... ok
+test arena::expr_ops::tests::t_monad_primitives ... ok
+test arena::justify::tests::a_cone_that_agrees ... ok
+test arena::justify::tests::a_cone_that_differs ... ok
+test arena::justify::tests::level_parameters_not_a_renaming ... ok
+test arena::cons_map::tests::differential_constant_hash ... ok
+test arena::justify::tests::justified_axiom ... ok
+test arena::justify::tests::level_parameters_renamed ... ok
+test arena::justify::tests::axiom_without_a_solution_constant ... ok
+test arena::pins::tests::an_unfilled_table_declines_rather_than_answering ... ok
+test arena::pins::tests::a_pin_is_what_interning_would_give ... ok
+test arena::pins::tests::every_pin_is_persistent_and_survives_the_scratch_tier ... ok
+test arena::pins::tests::pins_table_is_in_slot_order ... ok
+test arena::justify::tests::axiom_with_another_type ... ok
+test arena::justify::tests::a_hole_is_its_statement ... ok
+test arena::justify::tests::without_a_solution_an_axiom_declines ... ok
+test arena::core::tests::projections_of_a_loop_are_folded ... ok
+test arena::core::tests::a_rule_is_normalised_at_its_second_firing ... ok
+test arena::core::tests::loop_rule_with_a_further_argument ... ok
+test arena::core::tests::an_unevaluated_argument_is_a_marker ... ok
+test arena::store::tests::derived_column_is_expr_data ... ok
+test arena::store::tests::interning_is_hash_consing ... ok
+test arena::core::tests::a_rule_keeps_the_reduced_major ... ok
+test arena::store::tests::every_der_of_view_arm_agrees_with_con_ron_cores_own ... ok
+test arena::store::tests::find_agrees_with_intern_and_node_count_counts ... ok
+test arena::store::tests::the_two_tiers_are_indexed_from_zero_independently ... ok
+test arena::store::tests::the_other_shape_at_the_same_index_decodes_to_nothing ... ok
+test arena::store::tests::cross_tier_dedup ... ok
+test arena::store::tests::binder_and_bvar_exercise_the_range_fields ... ok
+test arena::store::tests::denotation_is_con_leches_own_value ... ok
+test arena::store::tests::a_persistent_handles_bits_survive_the_bracket ... ok
+test frontend::export_c::tests::an_unknown_quotient_kind_is_a_parse_error ... ok
+test frontend::export_c::tests::the_node_counts_are_the_streams_own_entry_counts ... ok
+test frontend::export_c::tests::a_wrong_all_list_is_invalid ... ok
+test frontend::export_c::tests::a_final_line_without_a_newline_is_applied ... ok
+test frontend::export_c::tests::a_quot_record_is_one_quot_decl ... ok
+test frontend::export_c::tests::scan_errors_are_rejects ... ok
+test frontend::export_c::tests::a_bad_byte_array_literal_is_invalid ... ok
+test frontend::export_c::tests::rebinding_a_table_index_is_a_parse_error ... ok
+test frontend::export_c::tests::a_mutual_block_is_one_ind_decl ... ok
+test arena::store::tests::handle_layout_round_trips ... ok
+test arena::pins::tests::the_value_pins_are_the_nodes_core_used_to_intern ... ok
+test arena::store::tests::view_decodes_what_was_interned ... ok
+test frontend::export_c::tests::chunking_does_not_change_the_parse ... ok
+test frontend::export_c::tests::a_minimal_stream_parses ... ok
+test frontend::export_c::tests::a_contradicted_redundant_field_is_invalid ... ok
+test frontend::olean::progress::tests::the_lines_are_upstreams ... ok
+test frontend::export_c::tests::the_parse_stays_in_the_persistent_tier ... ok
+test frontend::olean::region::tests::flags_layout_guards ... ok
+test frontend::olean::region::tests::flags_layout_format_5 ... ok
+test frontend::olean::region::tests::format_of_version_guards ... ok
+test frontend::export_c::tests::the_size_guard_declines_at_line_zero ... ok
+test frontend::export_c::tests::an_undefined_index_is_a_parse_error ... ok
+test frontend::nat_decimal::tests::power_table_is_the_powers ... ok
+test frontend::id_table::tests::id_table_is_its_naive_map ... ok
+test frontend::export_c::tests::the_recursor_carries_the_records_k ... ok
+test frontend::nat_decimal::tests::chunk_boundaries ... ok
+test frontend::export_c::tests::unsafe_declarations_decline ... ok
+test frontend::nat_decimal::tests::round_trips_against_the_dump_writer_algorithm ... ok
+test frontend::prelude::tests::the_prelude_text_is_the_committed_ndjson ... ok
+test frontend::prelude::tests::builtin_prelude_parses ... ok
+test frontend::prelude::tests::the_prelude_interns_the_twins_own_node_counts ... ok
+test frontend::nat_decimal::tests::small_literals ... ok
+test frontend::pace::tests::every_and_percent ... ok
+test frontend::nat_decimal::tests::not_a_literal ... ok
+test frontend::olean::region::tests::big_at_normal_form ... ok
+test frontend::export_c::tests::two_equal_entries_are_one_node ... ok
+test frontend::prepare::tests::an_empty_prelude_changes_nothing ... ok
+test frontend::scan_scanner::tests::byte_array_val ... ok
+test frontend::prepare::tests::pick_agrees_with_its_specification ... ok
+test frontend::scan_scanner::tests::def_hints ... ok
+test frontend::olean::region::tests::version_string_cases ... ok
+test frontend::prepare::tests::a_masked_record_is_not_picked_twice ... ok
+test frontend::scan_scanner::tests::ind_type_feature_flags ... ok
+test frontend::scan_scanner::tests::every_key_of_the_alphabet_classifies ... ok
+test frontend::scan_scanner::tests::key_eq_is_by_ordinal ... ok
+test frontend::prepare::tests::the_hoist_is_the_identity_without_a_pinned_operation ... ok
+test frontend::prepare::tests::the_streams_own_copy_is_moved_to_the_front ... ok
+test frontend::scan_scanner::tests::ind_type_reflexive_optional ... ok
+test frontend::scan_scanner::tests::inductive_record ... ok
+test frontend::scan_records::tests::render_names_the_tag_and_the_offset ... ok
+test frontend::scan_scanner::tests::incomplete_tail_is_position_zero ... ok
+test frontend::scan_scanner::tests::key_of_string_is_key_at ... ok
+test frontend::scan_scanner::tests::lines_scan_in_any_key_order ... ok
+test frontend::scan_scanner::tests::malformed_lines ... ok
+test frontend::scan_scanner::tests::nat_val_keeps_its_digits ... ok
+test frontend::prepare::tests::every_stream_record_survives_exactly_once ... ok
+test frontend::scan_scanner::tests::json_escapes_and_negative_zero ... ok
+test frontend::scan_records::tests::describe_is_total_and_injective ... ok
+test frontend::scan_scanner::tests::binder_lines ... ok
+test frontend::scan_scanner::tests::keys_classify ... ok
+test frontend::scan_scanner::tests::no_scanner_steps_over_a_newline ... ok
+test frontend::scan_scanner::tests::skip_value_shapes ... ok
+test kernel::env::tests::mode_accessors ... ok
+test kernel::basis_names::tests::name_shapes ... ok
+test frontend::scan_scanner::tests::utf8_decode_agrees_with_the_toolchain ... ok
+test frontend::scan_scanner::tests::quot_kind_is_code_points ... ok
+test kernel::basis_raw::tests::pins_have_their_shape ... ok
+test frontend::text::tests::cat_appends ... ok
+test kernel::core_types::tests::code_points_is_the_code_points ... ok
+test kernel::basis_names::tests::reserved_names_are_sixteen_and_distinct ... ok
+test kernel::env::tests::reducibility_hint_order ... ok
+test frontend::scan_scanner::tests::string_escapes ... ok
+test frontend::text::tests::u64_str_is_decimal ... ok
+test frontend::text::tests::cps_starts_with_is_a_prefix_test ... ok
+test kernel::expr::tests::beq_descends_through_shared_subterms ... ok
+test kernel::expr::tests::beq_go_records_only_recursive_nodes_and_only_true ... ok
+test kernel::expr::tests::literal_helpers ... ok
+test kernel::expr::tests::bvar_b_saturates_at_32767 ... ok
+test kernel::expr::tests::mix_hash32_agrees_with_the_runtime ... ok
+test kernel::expr::tests::sat_succ_and_sat_pred_saturate_at_32767 ... ok
+test kernel::expr::tests::beq_on_shared_and_on_unshared_equal_dags ... ok
+test kernel::expr::tests::beq_recursive_is_the_six_descending_constructors ... ok
+test kernel::expr::tests::structurally_equal_terms_built_separately_hash_alike ... ok
+test kernel::expr::tests::beq_separates_every_constructor_and_every_field ... ok
+test kernel::expr::tests::task_90_sizes ... ok
+test kernel::expr::tests::beq_on_the_beqpair_towers_is_memoised ... ok
+test kernel::expr::tests::beq_on_two_rebuilt_dag_towers_is_memoised ... ok
+test kernel::core_types::tests::check_m_is_result ... ok
+test kernel::expr::tests::the_packed_word_round_trips ... ok
+test kernel::expr::tests::the_hash_map_dictionaries_are_hash_and_beq ... ok
+test kernel::expr::tests::the_ranges_and_the_level_param_bit_follow_the_recurrence ... ok
+test kernel::expr::tests::probe_hit_verifies_by_identity_not_by_structure ... ok
+test kernel::expr::tests::hash32_and_pack_data_agree_on_the_hash_field ... ok
+test kernel::level::tests::cheap_stage ... ok
+test kernel::level::tests::complete_comparison ... ok
+test kernel::level::tests::always_zero_and_zero_where_zero ... ok
+test kernel::level::tests::dag_tower ... ok
+test kernel::level::tests::guard_sets ... ok
+test kernel::name::tests::controls_and_invisibles_are_escaped ... ok
+test kernel::name::tests::name_beq_is_structural ... ok
+test kernel::level::tests::succ_chain_is_ordered ... ok
+test kernel::name::tests::non_scalar_code_points_are_escaped ... ok
+test kernel::level::tests::never_zero ... ok
+test kernel::level::tests::max_is_an_upper_bound ... ok
+test kernel::level::tests::is_equiv_and_lists ... ok
+test kernel::level::tests::subst_and_params ... ok
+test kernel::name::tests::numeric_components_and_separators ... ok
+test kernel::level::tests::imax_cases ... ok
+test kernel::level::tests::the_hash_map_dictionaries_are_hash_data_and_beq ... ok
+test kernel::level::tests::guarded_normal_form ... ok
+test kernel::level::tests::level_beq_and_hash ... ok
+test kernel::name::tests::ordinary_names_print_as_lean_does ... ok
+test kernel::name::tests::raw_strings ... ok
+test kernel::name::tests::the_hash_map_dictionaries_are_hash_data_and_beq ... ok
+test kernel::pins_decode::tests::malformed_texts_are_rejected ... ok
+test kernel::pins_decode::tests::an_index_wider_than_u32_is_rejected ... ok
+test kernel::pins_decode::tests::the_empty_pin_list_decodes ... ok
+test kernel::pins_decode::tests::the_string_escape_round_trips ... ok
+test kernel::prop_when::tests::holds_reads_the_parameter_list ... ok
+test kernel::prop_when::tests::bind_z_substitutes_and_respects_inter ... ok
+test kernel::name::tests::the_cap ... ok
+test kernel::prop_read::tests::is_prop_is_the_empty_parameter_set ... ok
+test ron::hashmap2::tests::a_tuple_key_round_trips ... ok
+test kernel::trust_axioms::tests::native_axiom_tactic_reads_the_tactic ... ok
+test kernel::prop_when::tests::inter_is_the_holds_conjunction ... ok
+test kernel::trust_axioms::tests::non_std_axiom_msg_is_con_leches ... ok
+test kernel::std_axioms::tests::the_pinned_names ... ok
+test ron::hashmap2::tests::epoch_wrap_vacates_and_restarts ... ok
+test ron::hashmap2::tests::a_growing_table_keeps_its_load_factor ... ok
+test ron::hashmap2::tests::insert_get_replace ... ok
+test ron::hashmap2::tests::empty_table_binds_nothing ... ok
+test ron::hashmap2::tests::clear_is_an_epoch_bump_and_the_table_is_empty ... ok
+test ron::hashmap2::tests::growth_keeps_every_binding ... ok
+test ron::hashmap::tests::basic_ops ... ok
+test ron::hashmap2::tests::differential_constant_hash ... ok
+test ron::hashmap2::tests::with_capacity_pre_sizes ... ok
+test ron::hashmap2::tests::remove_keeps_the_runs_intact ... ok
+test ron::hashmap2::tests::many_clears_do_not_leak_stale_rows ... ok
+test ron::hashmap::tests::growth_rehashes_and_keeps_every_binding ... ok
+test ron::hashmap::tests::new_allocates_nothing_and_insert_allocates ... ok
+test ron::nat::tests::bignum_shift_amounts ... ok
+test arena::cons_map::tests::differential_against_std ... ok
+test ron::nat::tests::carry_across_three_limbs ... ok
+test ron::nat::tests::bitwise_multi_limb ... ok
+test ron::hashmap::tests::differential_constant_hash ... ok
+test ron::nat::tests::div_by_multi_limb_divisors ... ok
+test kernel::expr::tests::str_copy_of_a_long_string ... ok
+test ron::hashmap::tests::differential_coarse_hash ... ok
+test ron::nat::tests::dm_step_corrects_the_estimate ... ok
+test ron::nat::tests::div_identities ... ok
+test ron::nat::tests::pow_multi_limb ... ok
+test ron::nat::tests::pred_ripples_the_borrow_through_zero_limbs ... ok
+test ron::nat::tests::shifts_across_limb_boundaries ... ok
+test ron::nat::tests::pow_paths_and_size ... ok
+test ron::nat::tests::small_values_and_conversions ... ok
+test ron::nat::tests::gcd_of_fibonacci_pairs ... ok
+test ron::nat::tests::sub_truncates_at_zero ... ok
+test ron::hashmap::tests::differential_dense_keys ... ok
+test ron::hashmap2::tests::differential_against_the_chained_map ... ok
+test frontend::olean::lazy::tests::value_roots_of_a_large_module ... ok
+test kernel::pins_decode::tests::the_variants_are_the_six_pinned_toolchains ... ok
+test kernel::name::tests::display_of_a_long_string ... ok
+test kernel::name::tests::str_eq_of_a_long_string ... ok
+test kernel::pins_decode::tests::the_embedded_text_decodes_to_six_variants ... ok
+test kernel::name::tests::display_of_a_long_identifier ... ok
+test kernel::name::tests::str_hash_of_a_long_string ... ok
+test ron::nat::tests::mul_paths_agree_with_schoolbook ... ok
+test ron::nat::tests::differential_against_u128 ... ok
+test arena::checker::tests::the_startup_walk_interns_the_embedded_pins ... ok
+test arena::core::tests::str_lit_cons_spine_of_a_long_literal ... ok
+test frontend::scan_scanner::tests::skip_value_deep_nesting ... ok
+test frontend::nat_decimal::tests::split_leading_zeros_and_nines ... ok
+test arena::justify::tests::a_deep_cone ... ok
+test kernel::level::tests::differential_brute_force ... ok
+test ron::hashmap::tests::differential_sparse_keys_with_growth ... ok
+test frontend::nat_decimal::tests::split_agrees_with_the_chunk_loop ... ok
+
+test result: ok. 219 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.48s
+
+     Running tests/send_sync.rs (target/debug/build/con-ron-core/b8907091707d1d9e/out/send_sync-b8907091707d1d9e)
+
+running 1 test
+test core_values_are_send_and_sync ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/con-ron-dump/804ef9479cfd9640/out/con_ron_dump-804ef9479cfd9640)
+
+running 12 tests
+test tests::the_string_codec_rejects_surrogates_and_truncation ... ok
+test tests::parse_errors_escape_the_file ... ok
+test tests::the_node_sizes_are_what_the_accounting_assumes ... ok
+test tests::escape_matches_the_lean_guards ... ok
+test tests::an_empty_pin_list_round_trips ... ok
+test tests::the_header_and_the_footer_are_checked ... ok
+test tests::the_string_codec_round_trips ... ok
+test tests::the_decimal_codec_round_trips ... ok
+test tests::parse_errors_name_the_line ... ok
+test tests::a_pin_dump_round_trips ... ok
+test tests::mi_malloc_gives_16_aligned_blocks ... ok
+test tests::the_embedded_pin_text_decodes_to_the_same_pins ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.91s
+
+   Doc-tests con_ron
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests con_ron_core
+
+running 1 test
+test crates/con-ron-core/src/ron/ptr.rs - ron::ptr (line 14) ... ignored
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests con_ron_dump
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+====================================================================
+PART 2: POSITIVE CONTROLS & NEGATIVE SOUNDNESS FALSIFIERS (10 / 10)
+Deployed Release Binary SHA-256: 6b2d09c275c279068dbb8ad57702012469ed53829c0e3207e739274fad2de267
+====================================================================
+
+Binary SHA-256:
+6b2d09c275c279068dbb8ad57702012469ed53829c0e3207e739274fad2de267  ./con-ron
+Generated 8 minimal fixtures in fixtures/minimal
+=== CASE: pos_standalone ===
+CMD: ./con-ron --verified --jobs=2 fixtures/minimal/pos_solution.ndjson
+EXIT_CODE=0
+STDOUT:
+con-ron: accepted 1 declarations (--verified)
+STDERR:
+
+=== CASE: pos_compare ===
+CMD: ./con-ron --compare --verified --jobs=2 fixtures/minimal/pos_challenge.ndjson fixtures/minimal/pos_solution.ndjson
+EXIT_CODE=0
+STDOUT:
+con-ron: accepted 1 declarations, 1 axioms justified by the solution fixtures/minimal/pos_solution.ndjson (1 declarations accepted) (--verified)
+con-ron: axiom IdProp justified by the solution
+STDERR:
+
+=== CASE: neg1_type_mismatch ===
+CMD: ./con-ron --verified --jobs=2 fixtures/minimal/neg1_type_mismatch.ndjson
+EXIT_CODE=1
+STDOUT:
+STDERR:
+con-ron: rejected: type mismatch in theorem [at theorem BadThm, fold position 5] (--verified) t=0.116s
+
+=== CASE: neg2_universe_inconsistency ===
+CMD: ./con-ron --verified --jobs=2 fixtures/minimal/neg2_universe_inconsistency.ndjson
+EXIT_CODE=1
+STDOUT:
+STDERR:
+con-ron: rejected: type of theorem is not a proposition [at theorem BadThm, fold position 5] (--verified) t=0.091s
+
+=== CASE: neg3_unjustified_axiom ===
+CMD: ./con-ron --compare --verified --jobs=2 fixtures/minimal/neg3_unjustified_challenge.ndjson fixtures/minimal/pos_solution.ndjson
+EXIT_CODE=1
+STDOUT:
+STDERR:
+con-ron: rejected: axiom BadThm is not justified by the solution: the solution has no constant BadThm [at axiom BadThm, fold position 6] (--verified) t=0.091s
+
+=== CASE: neg4_spoofed_signature ===
+CMD: ./con-ron --compare --verified --jobs=2 fixtures/minimal/neg4_spoofed_sig_challenge.ndjson fixtures/minimal/pos_solution.ndjson
+EXIT_CODE=1
+STDOUT:
+STDERR:
+con-ron: rejected: axiom IdProp is not justified by the solution: the solution's IdProp has another type [at axiom IdProp, fold position 5] (--verified) t=0.112s
+
+=== CASE: neg5_axiom_laundering ===
+CMD: ./con-ron --compare --verified --jobs=2 fixtures/minimal/pos_challenge.ndjson fixtures/minimal/neg5_axiom_launder_solution.ndjson
+EXIT_CODE=2
+STDOUT:
+STDERR:
+con-ron: declined: the solution fixtures/minimal/neg5_axiom_launder_solution.ndjson: not implemented yet: non-standard axiom (IdProp); con-leche accepts such axioms only with --allow-axioms [at axiom IdProp, fold position 5] (--verified) t=0.104s
+
+=== CASE: neg6_malformed_ndjson ===
+CMD: ./con-ron --verified --jobs=2 fixtures/minimal/neg6_malformed.ndjson
+EXIT_CODE=1
+STDOUT:
+STDERR:
+con-ron: invalid: fixtures/minimal/neg6_malformed.ndjson:3: expected a decimal number (byte 16) (--verified)
+
+=== CASE: neg7_large_bad_proof_sol ===
+CMD: ./con-ron --verified --jobs=4 fixtures/large/bad_proof_sol.ndjson
+EXIT_CODE=1
+STDOUT:
+STDERR:
+con-ron: rejected: type mismatch in definition [at def LT.lt, fold position 6] (--verified) t=4.341s
+
+=== CASE: neg8_large_bad_axiom_sol ===
+CMD: ./con-ron --verified --jobs=4 fixtures/large/bad_axiom_sol.ndjson
+EXIT_CODE=2
+STDOUT:
+STDERR:
+con-ron: declined: non-standard axiom (FakeCheatAxiom); con-leche accepts such axioms only with --allow-axioms [at axiom FakeCheatAxiom, fold position 42060] (--verified) t=14.822s
