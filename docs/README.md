@@ -2,6 +2,8 @@
 
 Zimny Creative documents two completed single-process, whole-export `con-ron` checks and an independent Lean 4.34.1 statement-fidelity audit of the 29 `Results.*` headlines in [constantterm/gln](https://github.com/constantterm/gln), at commit `2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474`. The checks used the unmodified published [MIT verification exports](https://math.mit.edu/~drew/gln/).
 
+The 82 bridge count and headline classifications below refer to the historical base-release audit. See [ERRATA.md](../ERRATA.md) for corrections and subsequent findings.
+
 ## Results and scope
 
 | Artifact | Recorded result |
@@ -11,7 +13,7 @@ Zimny Creative documents two completed single-process, whole-export `con-ron` ch
 | Bridge modules | 82 kernel-checked Lean 4.34.1 bridge theorems |
 | Headline statement-fidelity matrix | 0/29 fully bridged to stock Mathlib; 27/29 partial formal bridges plus custom-theory audits; 2/29 human-expert interpretation gaps |
 
-The two whole-export checks use a Word40 arena-capacity patch on upstream [con-ron](https://github.com/leanprover/con-ron) commit `20a52eab22c5addb379ae7371a95243bcca929c3`. Patch validation records 264 passing upstream tests and 10 passing positive/negative controls. The upstream formal soundness/refinement proof has **not** been updated for the modified representation. These are empirical checker receipts, distinct from unmodified or sharded checker runs.
+The two whole-export checks use a Word40 arena-capacity patch on upstream [con-ron](https://github.com/leanprover/con-ron) commit `20a52eab22c5addb379ae7371a95243bcca929c3`. Patch validation records 264 passing workspace tests on the patched tree and 10 passing positive/negative controls. The upstream formal soundness/refinement proof has **not** been updated for the modified representation. These are empirical checker receipts, distinct from unmodified or sharded checker runs.
 
 The bridge audit concerns the mathematical statements, not merely the acceptance of their proofs. Partial bridges and audits do not establish equivalence of every classical headline; the two interpretation gaps concern `Results.points_are_zeros_definition` and `Results.shtukas_definition`. See the detailed matrices for individual target hypotheses, directions and remaining gaps.
 
