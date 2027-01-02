@@ -1,32 +1,32 @@
-# Whole-Export Single-Arena 8/8 Multi-Kernel Verification Report: `constantterm/gln` (`2e2c0bfdd88e`)
+# Whole-Export Single-Arena Patched con-ron Verification Receipts: `constantterm/gln` (`2e2c0bfdd88e`)
 
 **Date (UTC):** 2026-12-31  
 **Target Package:** Andrew V. Sutherland / MIT independent verification export of `constantterm/gln` commit `2e2c0bfdd88e` (129,496 Lean files, 18,164,373 lines; Lean v4.34.1, Mathlib v4.34.1; `https://math.mit.edu/~drew/gln/`)  
-**Verdict:** **8 / 8 CHECKS PASSED (`exit 0`, 0 rejections, 0 declines)** across all four independent Lean kernels (`Lean` default/paranoid, `nanoda`, `con-leche`, and `con-ron` `--verified`), completing the final two whole-export checks (`Check #4: con-ron --compare --verified` and `Check #8: con-ron --verified`) on MIT's unmodified `99.74 GB` `Results-solution.ndjson` and `1.08 GB` `Results-challenge.ndjson` in a single arena/process without sharding, alongside MIT's six passing checks.
+**Reported results:** MIT reports six passing checks and two stock `con-ron` capacity declines (no verdict). Separately, Zimny Creative records two exit-0 checks using Word40-patched `con-ron` (Check #4 and Check #8) on MIT’s unmodified exports, in single-process unsharded mode. These are not additional MIT results or stock-con-ron passes.
 
 > **Verification Mode Distinction (Whole-Export Single-Arena vs. Community Sharded Runs):**  
-> This report documents **whole-export single-arena `con-ron` verification** — running `con-ron --verified` and `con-ron --compare --verified` end-to-end on MIT's unmodified `99.74 GB` `Results-solution.ndjson` and `1.08 GB` `Results-challenge.ndjson` in a single process without sharding, resolving the two checks marked `declined: arena: expr constructor at capacity` on MIT's verification page (`https://math.mit.edu/~drew/gln/`) alongside MIT's six passing checks. This whole-export single-arena completion is explicitly distinct from **existing community sharded `con-ron` verification work**, which verifies subsets/shards rather than ingesting the full unmodified MIT exports into one unified arena.
+> This report documents **whole-export single-arena `con-ron` verification** — running `con-ron --verified` and `con-ron --compare --verified` end-to-end on MIT's unmodified `99.74 GB` `Results-solution.ndjson` and `1.08 GB` `Results-challenge.ndjson` in a single process without sharding, addressing the capacity limitation reported for the two checks marked `declined: arena: expr constructor at capacity` on MIT's verification page (`https://math.mit.edu/~drew/gln/`) alongside MIT's six passing checks. Single-arena operation is a different execution mode from modular or sharded checking; no priority, speed or soundness superiority claim is made.
 
 > **Scope Distinction (Syntactic/Type-Theoretic Soundness vs. Semantic Fidelity):**  
-> This 8/8 multi-kernel verification establishes **complete type-theoretic soundness** of all `2,314,919` solution declarations and all `114,378` challenge declarations (`516` challenge axioms/theorems justified by the solution, including all `29` `Results.*` main theorems) under `{propext, Classical.choice, Quot.sound}` across all four independent kernels (noting that the `Word40` arena patch to `con-ron` is empirically validated rather than formally re-verified in upstream `con-ron`'s Lean/Aeneas proof; see `WORD40_PATCH_VALIDATION.md`). As MIT's verification page notes, whether the 37,779-line `Challenge.lean` definitions mathematically capture classical Langlands reciprocity is a separate semantic question audited independently in `../statement_fidelity_lean/` and `../reports/`.
+> The combined reported evidence supports type-theoretic acceptance of the exported declarations under the listed axioms (`propext`, `Classical.choice`, `Quot.sound`), subject to the trust assumptions of each implementation. The patched `con-ron` receipts record 2,314,919 solution declarations, 114,378 challenge declarations and 516 challenge axioms justified by the solution, including 29 `Results.*` theorems. Word40’s upstream formal refinement proof has not been updated; these receipts do not establish absolute soundness. As MIT's verification page notes, whether the 37,779-line `Challenge.lean` definitions mathematically capture classical Langlands reciprocity is a separate semantic question audited in `../statement_fidelity_lean/` and `../reports/`.
 
 > **Transcript & Host Privacy Redaction Note:**  
 > Execution-host VM/CPU/RAM/OS/storage/swap identifiers, detailed OS/process telemetry counters, and absolute local mount paths have been redacted from this report and the accompanying `con-ron` transcripts. All proof outcomes, declaration/node counts, input SHA-256 hashes, worker counts (`--jobs=8`), measured wall-clock/phase/CPU timings, and peak RSS measurements are preserved unchanged.
 
 ---
 
-## 1. Executive Summary: Complete 8/8 Verification Matrix
+## 1. Executive Summary: MIT and Zimny Creative Verification Matrix
 
-| # | Check | Kernel / Tool | MIT Status (2026-12-30) | Final 8/8 Status (2026-12-31) | Wall-Clock Runtime | Exit Code | Key Output / Evidence |
+| # | Check | Kernel / Tool | MIT Status (2026-12-30) | Reported status and source | Wall-Clock Runtime | Exit Code | Key Output / Evidence |
 |---|---|---|---|---|---|---|---|
-| 1 | `challenge export` | Lean v4.34.1 + `lean4export` v4.34.0 | PASS (28 Dec 19:19 UTC) | **PASS** | — | `0` | Exported `Results-challenge.ndjson` (`114,378` decls, `1.08 GB`) |
-| 2 | `comparator` | `comparator` + Lean kernel (`MIMALLOC_GENERIC_COLLECT=1000000`) | PASS (30 Dec 13:01 UTC) | **PASS** | 18h 30m | `0` | `Lean default kernel accepts the solution` / `Your solution is okay!` |
-| 3 | `con-leche --compare` | `con-leche` (Lean v4.37.0-rc2) | PASS (28 Dec 19:29 UTC) | **PASS** | — | `0` | Challenge compared & accepted against solution |
-| **4** | **`con-ron --compare --verified --jobs=8`** | **`con-ron` (`20a52eab` + `Word40` arena patch)** | No verdict (`exit 2`, arena cap at ~72%) | **PASS (31 Dec 04:30:16 UTC)** | **57m 16.22s (`3436s`)** | **`0`** | **`accepted 114378 declarations, 516 axioms justified by the solution ... (2314919 declarations accepted) (--verified)`** |
-| 5 | `Lean paranoid` | Lean paranoid kernel (`MIMALLOC_GENERIC_COLLECT=1000000`) | PASS (29 Dec 15:27 UTC) | **PASS** | — | `0` | All `2,314,919` declarations rechecked |
-| 6 | `nanoda` | `nanoda` independent kernel | PASS (28 Dec 21:01 UTC) | **PASS** | — | `0` | All `2,314,919` declarations rechecked |
-| 7 | `con-leche` | `con-leche` (Lean v4.37.0-rc2) | PASS (28 Dec 19:29 UTC) | **PASS** | — | `0` | All `2,314,919` declarations rechecked |
-| **8** | **`con-ron --verified --jobs=8`** | **`con-ron` (`20a52eab` + `Word40` arena patch)** | No verdict (`exit 2`, arena cap at ~72%) | **PASS (31 Dec 04:23:41 UTC)** | **1h 01m 58s (`3719s`)** | **`0`** | **`accepted 2314919 declarations (--verified)`** |
+| 1 | `challenge export` | Lean v4.34.1 + `lean4export` v4.34.0 | PASS (28 Dec 19:19 UTC) | **MIT PASS** | — | `0` | Exported `Results-challenge.ndjson` (`114,378` decls, `1.08 GB`) |
+| 2 | `comparator` | `comparator` + Lean kernel (`MIMALLOC_GENERIC_COLLECT=1000000`) | PASS (30 Dec 13:01 UTC) | **MIT PASS** | 18h 30m | `0` | `Lean default kernel accepts the solution` / `Your solution is okay!` |
+| 3 | `con-leche --compare` | `con-leche` (Lean v4.37.0-rc2) | PASS (28 Dec 19:29 UTC) | **MIT PASS** | — | `0` | Challenge compared & accepted against solution |
+| **4** | **`con-ron --compare --verified --jobs=8`** | **`con-ron` (`20a52eab` + `Word40` arena patch)** | No verdict (`exit 2`, arena cap at ~72%) | **Zimny Creative patched-checker PASS (31 Dec 04:30:16 UTC)** | **57m 16.22s (`3436s`)** | **`0`** | **`accepted 114378 declarations, 516 axioms justified by the solution ... (2314919 declarations accepted) (--verified)`** |
+| 5 | `Lean paranoid` | Lean paranoid kernel (`MIMALLOC_GENERIC_COLLECT=1000000`) | PASS (29 Dec 15:27 UTC) | **MIT PASS** | — | `0` | All `2,314,919` declarations rechecked |
+| 6 | `nanoda` | `nanoda` independent kernel | PASS (28 Dec 21:01 UTC) | **MIT PASS** | — | `0` | All `2,314,919` declarations rechecked |
+| 7 | `con-leche` | `con-leche` (Lean v4.37.0-rc2) | PASS (28 Dec 19:29 UTC) | **MIT PASS** | — | `0` | All `2,314,919` declarations rechecked |
+| **8** | **`con-ron --verified --jobs=8`** | **`con-ron` (`20a52eab` + `Word40` arena patch)** | No verdict (`exit 2`, arena cap at ~72%) | **Zimny Creative patched-checker PASS (31 Dec 04:23:41 UTC)** | **1h 01m 58s (`3719s`)** | **`0`** | **`accepted 2314919 declarations (--verified)`** |
 
 ---
 
@@ -78,7 +78,7 @@ Rather than widening handles to `u64` (which doubles node struct sizes), we impl
     - `crates/con-ron-core/examples/map_bench.rs` (22 lines changed)
   - **Zero lines modified** in any `con-ron` kernel typechecking, definitional equality, universe checking, inductive positivity, quotient rules, reduction, `--verified`, or `--compare` logic.
   - **Empirical Patch Validation Receipts (`WORD40_PATCH_VALIDATION.md` & `word40_unit_and_falsifier_tests.log`):**
-    - Upstream workspace test suite (`cargo test --workspace`): **`264 / 264` PASS (`0` failed)**.
+    - Workspace test suite on the patched tree (`cargo test --workspace`): **`264 / 264` PASS (`0` failed)**.
     - Explicit positive controls + negative soundness falsifiers on the exact deployed release binary (`6b2d09c2...`): **`10 / 10` PASS** — accepts valid standalone & `--compare` proofs (`exit 0`) and rejects/declines (`exit 1` / `exit 2`) ill-typed theorems, universe/Prop violations, missing/unjustified challenge axioms, spoofed `--compare` signatures, axiom-laundering solutions, malformed NDJSON, and `255 MB` corrupted real-export slices.
     - **Formal Soundness Scope Note:** Upstream `con-ron`'s formal soundness/refinement proof (Lean twin + Aeneas refinement) has **NOT** been updated for the `Word40` arena layout; validation of the patch rests on the diff audit (`0` kernel typing/equality rule edits), `264/264` unit tests, and `10/10` soundness falsifiers rather than a re-proved formal refinement theorem.
 - **Exact Artifact SHA-256 Checksums:**
