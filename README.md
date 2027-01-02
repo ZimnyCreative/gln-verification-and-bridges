@@ -2,6 +2,8 @@
 
 Independent verification receipts, arena-capacity patch, and Lean `v4.34.1` statement-fidelity bridge modules for [`constantterm/gln`](https://github.com/constantterm/gln) (commit `2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474`) and Prof. Andrew V. Sutherland's published MIT `lean4export` artifacts ([`https://math.mit.edu/~drew/gln/`](https://math.mit.edu/~drew/gln/)).
 
+**Historical base release:** The 82 bridge count and 0/29, 27/29, 2/29 classification below describe the original base-release audit; see [ERRATA.md](ERRATA.md) for corrections and subsequent findings. The verification statements are scoped to the documented receipts, not fresh replays.
+
 ---
 
 ## 1. Summary of Contents
@@ -11,8 +13,8 @@ Independent verification receipts, arena-capacity patch, and Lean `v4.34.1` stat
 On [`https://math.mit.edu/~drew/gln/`](https://math.mit.edu/~drew/gln/), six of eight verification checks passed (`challenge export`, `comparator`, `con-leche --compare`, `Lean paranoid`, `nanoda`, `con-leche`), while the two whole-export `con-ron` checks (`Check #4: con-ron --compare --verified` and `Check #8: con-ron --verified`) exited with code `2` (`declined: arena: expr constructor at capacity`) because stock 32-bit `con-ron` caps `Expr::App` at $2^{30}$ nodes and narrow constructors at $2^{26}$ nodes per tier, whereas MIT's unmodified `99.74 GB` `Results-solution.ndjson` contains `1,692,837,583` expression nodes (`1,692,863,118` with `Results-challenge.ndjson`).
 
 - **Arena Patch (`con_ron_whole_export/con_ron_unbounded_arena_word40.patch`):** A 9-file (`+420 / -398` lines) diff against upstream [`leanprover/con-ron`](https://github.com/leanprover/con-ron) commit `20a52eab22c5addb379ae7371a95243bcca929c3` widening arena handles from `u32` to byte-aligned 40-bit `Word40([u8; 5])` (`WIDE_CAP = 2^38`, `IDX_CAP = 2^34`) with split-column storage (`Tbl { nodes, der, cons }`) and 9-byte `CSlot`.
-- **Empirical Validation vs. Formal Soundness Scope (`con_ron_whole_export/WORD40_PATCH_VALIDATION.md`):** The `Word40` patch is **empirically validated** via `264 / 264` passing upstream workspace unit/integration tests (`cargo test --workspace`), `10 / 10` explicit positive controls and negative soundness falsifiers on the deployed release binary (`word40_unit_and_falsifier_tests.log`), and line-by-line diff review confirming `0` lines modified in any kernel typing, definitional-equality, reduction, universe, inductive, quotient, `--verified`, or `--compare` module. **Upstream `con-ron`'s formal soundness/refinement proof (Lean twin + Aeneas refinement) has NOT been updated for the `Word40` arena layout**; no formal soundness claim is made for the patched binary.
-- **Whole-Export Single-Arena Receipts (`con_ron_whole_export/WHOLE_EXPORT_CON_RON_RECEIPTS.md`):** Running against MIT's unmodified, SHA-256-verified NDJSON exports in a single arena/process without sharding (distinct from community sharded `con-ron` runs), both checks exited `0` (execution-host hardware/OS/storage identifiers, detailed OS resource counters, and absolute local run paths redacted in the published transcripts):
+- **Empirical Validation vs. Formal Soundness Scope (`con_ron_whole_export/WORD40_PATCH_VALIDATION.md`):** The `Word40` patch is **empirically validated** via `264 / 264` passing workspace unit/integration tests on the patched tree (`cargo test --workspace`), `10 / 10` explicit positive controls and negative soundness falsifiers on the deployed release binary (`word40_unit_and_falsifier_tests.log`), and line-by-line diff review confirming `0` lines modified in any kernel typing, definitional-equality, reduction, universe, inductive, quotient, `--verified`, or `--compare` module. **Upstream `con-ron`'s formal soundness/refinement proof (Lean twin + Aeneas refinement) has NOT been updated for the `Word40` arena layout**; no formal soundness claim is made for the patched binary.
+- **Whole-Export Single-Arena Receipts (`con_ron_whole_export/WHOLE_EXPORT_CON_RON_RECEIPTS.md`):** Running against MIT's unmodified, SHA-256-verified NDJSON exports in a single arena/process without sharding (no priority or superiority claim is made relative to modular or sharded runs), both checks exited `0` (execution-host hardware/OS/storage identifiers, detailed OS resource counters, and absolute local run paths redacted in the published transcripts):
   - **Check #8 (`con-ron --verified --jobs=8`):** `exit 0`, `accepted 2314919 declarations (--verified)`, `1h 01m 58s`, peak RSS `60.69 GiB`.
   - **Check #4 (`con-ron --compare --verified --jobs=8`):** `exit 0`, `accepted 114378 declarations, 516 axioms justified by the solution ... (2314919 declarations accepted) (--verified)` (including all `29` `Results.*` headline theorems), `57m 16.22s`, peak RSS `60.81 GiB`.
 
@@ -93,7 +95,7 @@ cd con-ron
 git checkout 20a52eab22c5addb379ae7371a95243bcca929c3
 git apply /path/to/gln-verification-and-bridges/con_ron_whole_export/con_ron_unbounded_arena_word40.patch
 
-# 2. Run the full upstream workspace test suite (expected: 264 passed; 0 failed)
+# 2. Run the workspace test suite on the patched tree (expected: 264 passed; 0 failed)
 cargo test --workspace
 
 # 3. Build the release binary (overflow-checks = true, lto = "fat")
